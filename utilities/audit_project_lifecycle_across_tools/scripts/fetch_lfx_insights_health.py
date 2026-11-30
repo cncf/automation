@@ -225,6 +225,10 @@ def tier_from_badge_head(slug: str) -> Tuple[Optional[str], int]:
     return None, r.status_code
 
 
+def is_fetch_failure(status: Optional[int]) -> bool:
+    return status is None or status in (0, 401, 403, 408, 429) or status >= 500
+
+
 def fetch_one(name: str, pcc_slug: Optional[str]) -> Dict[str, Any]:
     slugs = resolve_slugs_to_try(name, pcc_slug)
     row: Dict[str, Any] = {
@@ -242,7 +246,7 @@ def fetch_one(name: str, pcc_slug: Optional[str]) -> Dict[str, Any]:
     for slug in slugs:
         time.sleep(SLEEP_SECONDS)
         html, page_status = fetch_project_page_html_with_status(slug)
-        if page_status is None or page_status in (401, 403, 429) or page_status >= 500:
+        if is_fetch_failure(page_status):
             fetch_failed = True
         if page_status != 404:
             saw_only_404_project_pages = False
@@ -254,7 +258,7 @@ def fetch_one(name: str, pcc_slug: Optional[str]) -> Dict[str, Any]:
             return row
         time.sleep(SLEEP_SECONDS)
         tier, last_badge_status = tier_from_badge_head(slug)
-        if last_badge_status in (0, 401, 403, 429) or last_badge_status >= 500:
+        if is_fetch_failure(last_badge_status):
             fetch_failed = True
         if tier:
             row["insights_slug_used"] = slug
@@ -264,7 +268,7 @@ def fetch_one(name: str, pcc_slug: Optional[str]) -> Dict[str, Any]:
     # 2) Fallback: badge-only (no successful project page).
     for slug in slugs:
         tier, last_badge_status = tier_from_badge_head(slug)
-        if last_badge_status in (0, 401, 403, 429) or last_badge_status >= 500:
+        if is_fetch_failure(last_badge_status):
             fetch_failed = True
         time.sleep(SLEEP_SECONDS)
         if tier:
@@ -281,7 +285,7 @@ def fetch_one(name: str, pcc_slug: Optional[str]) -> Dict[str, Any]:
         if search_slug and search_slug not in slugs:
             time.sleep(SLEEP_SECONDS)
             html, _status = fetch_project_page_html_with_status(search_slug)
-            if _status is None or _status in (401, 403, 429) or _status >= 500:
+            if is_fetch_failure(_status):
                 fetch_failed = True
             if html:
                 if is_archived_insights_page(html):
@@ -290,14 +294,14 @@ def fetch_one(name: str, pcc_slug: Optional[str]) -> Dict[str, Any]:
                     return row
                 time.sleep(SLEEP_SECONDS)
                 tier, last_badge_status = tier_from_badge_head(search_slug)
-                if last_badge_status in (0, 401, 403, 429) or last_badge_status >= 500:
+                if is_fetch_failure(last_badge_status):
                     fetch_failed = True
                 if tier:
                     row["insights_slug_used"] = search_slug
                     row["health_tier"] = tier
                     return row
             tier, last_badge_status = tier_from_badge_head(search_slug)
-            if last_badge_status in (0, 401, 403, 429) or last_badge_status >= 500:
+            if is_fetch_failure(last_badge_status):
                 fetch_failed = True
             time.sleep(SLEEP_SECONDS)
             if tier:

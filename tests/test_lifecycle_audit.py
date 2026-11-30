@@ -86,6 +86,17 @@ class HealthTests(unittest.TestCase):
         ):
             self.assertEqual(insights.fetch_one("Example", "example")["error"], "fetch_failed")
 
+    def test_http_timeout_is_a_fetch_failure(self):
+        with patch.object(insights.time, "sleep"):
+            for page_status, badge_status, tier in ((408, 404, None), (408, 302, "Healthy"), (404, 408, None)):
+                with self.subTest(page_status=page_status, badge_status=badge_status):
+                    with (
+                        patch.object(insights, "fetch_project_page_html_with_status", return_value=(None, page_status)),
+                        patch.object(insights, "tier_from_badge_head", return_value=(tier, badge_status)),
+                        patch.object(insights, "search_insights_slug_by_name", return_value=None),
+                    ):
+                        self.assertEqual(insights.fetch_one("Example", "example")["error"], "fetch_failed")
+
     def test_missing_project_is_not_a_transient_failure(self):
         with (
             patch.object(insights.time, "sleep"),
