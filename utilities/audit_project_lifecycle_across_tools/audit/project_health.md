@@ -1,16 +1,29 @@
 # CNCF Project Health
 
-## Anomalies
+## Anomalies - Graduated
+
+| Project | PCC Status | [Insights Health](../datasources/lfx_insights_health.yaml) |
+|---|---|---|
+| CoreDNS | graduated | Concerning |
+| CubeFS | graduated | Concerning |
+| SPIRE | graduated | Unavailable |
+
+## Anomalies - Incubating
+
+| Project | PCC Status | [Insights Health](../datasources/lfx_insights_health.yaml) |
+|---|---|---|
+| Chaos Mesh | incubating | Concerning |
+| LitmusChaos | incubating | Concerning |
+| Operator Framework | incubating | Unavailable |
+
+## Anomalies - Sandbox
 
 | Project | PCC Status | [Insights Health](../datasources/lfx_insights_health.yaml) |
 |---|---|---|
 | Aeraki Mesh | sandbox | Concerning |
 | BFE | sandbox | Concerning |
 | Carina | sandbox | Concerning |
-| Chaos Mesh | incubating | Concerning |
 | Copa | sandbox | Concerning |
-| CoreDNS | graduated | Concerning |
-| CubeFS | graduated | Concerning |
 | Curvine | sandbox | Unavailable |
 | HwameiStor | sandbox | Concerning |
 | Inclavare Containers | sandbox | Concerning |
@@ -19,11 +32,9 @@
 | KCL | sandbox | Concerning |
 | kube-burner | sandbox | Concerning |
 | KubeSlice | sandbox | Concerning |
-| LitmusChaos | incubating | Concerning |
 | Open Policy Registry (OPCR) | sandbox | Critical |
 | OpenFunction | sandbox | Concerning |
 | openGemini | sandbox | Concerning |
-| Operator Framework | incubating | Unavailable |
 | Paralus | sandbox | Concerning |
 | PipeCD | sandbox | Concerning |
 | Pixie | sandbox | Concerning |
@@ -32,7 +43,6 @@
 | SchemaHero | sandbox | Concerning |
 | Serverless Devs | sandbox | Critical |
 | SlimToolkit | sandbox | Concerning |
-| SPIRE | graduated | Unavailable |
 | stacker | sandbox | Concerning |
 | Telepresence | sandbox | Concerning |
 | Virtual Kubelet | sandbox | Concerning |
