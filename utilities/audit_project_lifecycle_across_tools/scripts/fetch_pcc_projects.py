@@ -91,12 +91,18 @@ def fetch_cnc_projects(token: str) -> List[Dict[str, Any]]:
 
 
 def normalize_status(record: Dict[str, Any]) -> str:
-    stage = field(record, "stage", "status").lower()
-    category = field(record, "category").lower()
-    if stage in {"archived", "retired", "inactive", "formation - disengaged"} or category in {"archived", "retired"}:
+    raw = field(record, "stage", "status")
+    stage = raw.lower()
+    category = field(record, "category")
+
+    if raw.casefold() == "formation - disengaged":
+        return "Formation - Disengaged"
+    if raw.casefold() == "prospect":
+        return "Prospect"
+    if stage in {"archived", "retired", "inactive"} or category.lower() in {"archived", "retired"}:
         return "Archived"
     if stage in {"formation - exploratory", "formation - engaged", "forming", "exploratory"}:
-        return "Formation"
+        return "Formation - Exploratory"
     return "Active"
 
 
@@ -146,10 +152,14 @@ def main() -> int:
         if not name:
             raise ValueError("V2 project resource has no name")
         record = project_to_record(project)
-        if record["status"] == "Active":
+        status = record["status"]
+        if status == "Active":
             active_records.append(record)
-        elif record["status"] == "Formation":
-            forming_records.append({key: record[key] for key in ("name", "status", "project_logo", "repository_url")})
+        elif status in {"Formation - Exploratory", "Formation - Engaged", "Formation - Disengaged"}:
+            if status != "Formation - Disengaged":
+                forming_records.append({key: record[key] for key in ("name", "status", "project_logo", "repository_url")})
+        elif status == "Prospect":
+            archived_records.append(record)
         else:
             archived_records.append(record)
 

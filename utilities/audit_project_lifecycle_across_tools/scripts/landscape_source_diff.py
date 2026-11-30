@@ -708,9 +708,10 @@ def build_report() -> Dict[str, Any]:
             f5 = compare_field("extra.accepted", land_acc, None, clo_acc, lambda value: normalize_date(value))
             if f5:
                 findings.append(f5)
-        eff = pcc_mat or str(pcc.get("category") or "Uncategorized")
+        pcc_maturity_label = pcc_mat or str(pcc.get("category") or "Uncategorized")
+        landscape_maturity = effective_project(item) if item else ""
         if pcc_mat or clo_mat:
-            f6 = compare_field("project (maturity)", eff, pcc_mat, clo_mat, normalize_slug)
+            f6 = compare_field("project (maturity)", landscape_maturity, pcc_mat, clo_mat, normalize_slug)
             if f6:
                 findings.append(f6)
 
@@ -718,7 +719,7 @@ def build_report() -> Dict[str, Any]:
             "name": name,
             "landscape_name": str(item.get("name") or "").strip(),
             "path": path,
-            "maturity": eff,
+            "maturity": pcc_maturity_label,
             "match_note": match_note,
             "matched_pcc": True,
             "matched_landscape": bool(item),

@@ -66,9 +66,13 @@ class LandscapeAuditTests(unittest.TestCase):
     def test_v2_normalize_status_and_fields(self):
         active = fetch.project_to_record({"name": "Argo", "slug": "argo", "category": "Graduated", "stage": "Active", "repository_url": "https://github.com/argoproj/argoproj"})
         archived = fetch.project_to_record({"name": "Old", "slug": "old", "category": "Archived", "stage": "Archived", "repository_url": "https://github.com/old/project"})
+        disengaged = fetch.project_to_record({"name": "Stopped", "slug": "stopped", "category": "Sandbox", "stage": "Formation - Disengaged", "repository_url": ""})
+        prospect = fetch.project_to_record({"name": "Future", "slug": "future", "category": "", "stage": "Prospect", "repository_url": ""})
         self.assertEqual(active["status"], "Active")
         self.assertEqual(active["category"], "Graduated")
         self.assertEqual(archived["status"], "Archived")
+        self.assertEqual(disengaged["status"], "Formation - Disengaged")
+        self.assertEqual(prospect["status"], "Prospect")
 
     def test_clomonitor_display_name_matches_when_slugs_differ(self):
         pcc = {"name": "AI Runway", "slug": "ai-runway"}
@@ -79,6 +83,27 @@ class LandscapeAuditTests(unittest.TestCase):
         )
         self.assertIs(matched_pcc, pcc)
         self.assertIs(matched_clo, clo)
+
+    def test_maturity_finding_uses_landscape_not_pcc(self):
+        finding = audit.compare_field(
+            "project (maturity)",
+            "sandbox",
+            "graduated",
+            "graduated",
+            audit.normalize_slug,
+        )
+        self.assertIsNotNone(finding)
+        self.assertIn("Landscape ('sandbox') ≠ PCC ('graduated')", finding["message"])
+
+        missing = audit.compare_field(
+            "project (maturity)",
+            "",
+            "graduated",
+            "graduated",
+            audit.normalize_slug,
+        )
+        self.assertIsNotNone(missing)
+        self.assertIn("Landscape missing", missing["message"])
 
     def test_summary_includes_secondary_repository_org_mismatch(self):
         result = audit.compare_github_orgs(
