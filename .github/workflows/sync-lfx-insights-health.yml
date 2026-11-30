@@ -38,10 +38,15 @@ jobs:
           python scripts/fetch_lfx_insights_health.py
         working-directory: ./utilities/audit_project_lifecycle_across_tools
 
-      - name: Detect snapshot changes
-        id: snapshot_diff
+      - name: Generate project health report
+        run: python scripts/generate_project_health.py
+        working-directory: ./utilities/audit_project_lifecycle_across_tools
+
+      - name: Detect health output changes
+        id: health_diff
         run: |
-          if git diff --quiet -- utilities/audit_project_lifecycle_across_tools/datasources/lfx_insights_health.yaml; then
+          if git diff --quiet -- utilities/audit_project_lifecycle_across_tools/datasources/lfx_insights_health.yaml \
+            utilities/audit_project_lifecycle_across_tools/audit/project_health.md; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -65,16 +70,18 @@ jobs:
           signoff: true
           author: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
           committer: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
-          commit-message: "Update LFX Insights health snapshot"
-          title: "Update LFX Insights health snapshot"
+          commit-message: "Update LFX Insights project health"
+          title: "Update LFX Insights project health"
           body: |
-            Weekly snapshot of [LFX Insights](https://insights.linuxfoundation.org/) data for projects listed in `pcc_projects.yaml`.
+            Weekly snapshot and report of [LFX Insights](https://insights.linuxfoundation.org/) health tiers for projects listed in `pcc_projects.yaml`.
 
-            - Output: `utilities/audit_project_lifecycle_across_tools/datasources/lfx_insights_health.yaml` (`health_tier` → **Insights Health** column, `overall_score` → **Health Score** column in the audit tables)
+            - Snapshot: `utilities/audit_project_lifecycle_across_tools/datasources/lfx_insights_health.yaml`
+            - Report: `utilities/audit_project_lifecycle_across_tools/audit/project_health.md`
             - No `LFX_TOKEN` (public badge + project page)
           branch: automation/lfx-insights-health
           add-paths: |
             utilities/audit_project_lifecycle_across_tools/datasources/lfx_insights_health.yaml
+            utilities/audit_project_lifecycle_across_tools/audit/project_health.md
 
       - name: Publish run summary
         if: always()
@@ -82,7 +89,7 @@ jobs:
           {
             echo "## LFX Insights sync summary"
             echo
-            echo "- Snapshot changed: \`${{ steps.snapshot_diff.outputs.changed }}\`"
+            echo "- Health outputs changed: \`${{ steps.health_diff.outputs.changed }}\`"
             echo "- PR operation: \`${{ steps.create_pr.outputs.pull-request-operation || 'none' }}\`"
             echo "- PR number: \`${{ steps.create_pr.outputs.pull-request-number || 'n/a' }}\`"
             echo "- PR URL: ${{ steps.create_pr.outputs.pull-request-url || 'n/a' }}"

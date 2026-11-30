@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fetch LFX Insights health tier (and optional numeric score) for CNCF projects listed in
+Fetch LFX Insights health tiers for CNCF projects listed in
 datasources/pcc_projects.yaml.
 
 Uses the public project page (SSR) as the source of truth for whether a project is archived
@@ -19,7 +19,6 @@ import os
 import re
 import sys
 import time
-from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import parse_qs, unquote, urlparse
 
@@ -48,11 +47,6 @@ SESSION.headers.update(
     }
 )
 
-# Insights renders the overall score as:
-#   <span ...>NN</span><span ...>out of 100</span>
-OVERALL_SCORE_RE = re.compile(
-    r">\s*(\d{1,3})\s*</span>\s*<span[^>]*>\s*out of 100\s*</span>"
-)
 SLEEP_SECONDS = 0.35
 
 
@@ -79,14 +73,11 @@ def fetch_project_page_html_with_status(slug: str) -> Tuple[Optional[str], Optio
     return r.text, r.status_code
 
 
-def overall_score_from_page_html(html: str) -> Optional[int]:
-    m = OVERALL_SCORE_RE.search(html)
-    if not m:
-        return None
-    try:
-        return int(m.group(1))
-    except ValueError:
-        return None
+def normalize_health_tier(tier: str) -> str:
+    match = re.fullmatch(r"\s*(Excellent|Healthy|Fair|Concerning|Critical)\s*\*\s*(?:\(\s*\d+\s*/\s*\d+\s*\))?\s*", tier, re.IGNORECASE)
+    if match:
+        return f"{match.group(1).capitalize()} - Partial"
+    return tier.strip()
 
 
 def slugify_from_name(name: str) -> str:
@@ -115,14 +106,13 @@ def search_insights_slug_by_name(name: str) -> Optional[str]:
         return None
     try:
         r = SESSION.get(SEARCH_URL, params={"query": query}, timeout=45)
-    except requests.RequestException:
-        return None
-    if r.status_code != 200:
-        return None
+        r.raise_for_status()
+    except requests.RequestException as exc:
+        raise RuntimeError(f"Insights search failed for {query!r}") from exc
     try:
         payload = r.json()
-    except ValueError:
-        return None
+    except ValueError as exc:
+        raise RuntimeError(f"Insights search returned invalid JSON for {query!r}") from exc
 
     projects = payload.get("projects")
     if not isinstance(projects, list) or not projects:
@@ -231,7 +221,7 @@ def tier_from_badge_head(slug: str) -> Tuple[Optional[str], int]:
         q = parse_qs(urlparse(loc).query)
         raw = (q.get("message") or [None])[0]
         if raw:
-            return unquote(raw), r.status_code
+            return normalize_health_tier(unquote(raw)), r.status_code
     return None, r.status_code
 
 
@@ -242,16 +232,18 @@ def fetch_one(name: str, pcc_slug: Optional[str]) -> Dict[str, Any]:
         "pcc_slug": pcc_slug,
         "insights_slug_used": None,
         "health_tier": None,
-        "overall_score": None,
         "error": None,
     }
     last_badge_status: Optional[int] = None
     saw_only_404_project_pages = True
+    fetch_failed = False
 
-    # 1) Prefer project page: authoritative for "Archived" and numeric score.
+    # 1) Prefer project page: authoritative for "Archived".
     for slug in slugs:
         time.sleep(SLEEP_SECONDS)
         html, page_status = fetch_project_page_html_with_status(slug)
+        if page_status is None or page_status in (401, 403, 429) or page_status >= 500:
+            fetch_failed = True
         if page_status != 404:
             saw_only_404_project_pages = False
         if not html:
@@ -259,25 +251,28 @@ def fetch_one(name: str, pcc_slug: Optional[str]) -> Dict[str, Any]:
         if is_archived_insights_page(html):
             row["insights_slug_used"] = slug
             row["health_tier"] = "Archived"
-            row["overall_score"] = None
             return row
-        score = overall_score_from_page_html(html)
         time.sleep(SLEEP_SECONDS)
         tier, last_badge_status = tier_from_badge_head(slug)
+        if last_badge_status in (0, 401, 403, 429) or last_badge_status >= 500:
+            fetch_failed = True
         if tier:
             row["insights_slug_used"] = slug
             row["health_tier"] = tier
-            row["overall_score"] = score
             return row
 
     # 2) Fallback: badge-only (no successful project page).
     for slug in slugs:
         tier, last_badge_status = tier_from_badge_head(slug)
+        if last_badge_status in (0, 401, 403, 429) or last_badge_status >= 500:
+            fetch_failed = True
         time.sleep(SLEEP_SECONDS)
         if tier:
+            if fetch_failed:
+                row["error"] = "fetch_failed"
+                return row
             row["insights_slug_used"] = slug
             row["health_tier"] = tier
-            row["overall_score"] = None
             return row
 
     # 3) UI-like fallback: if name-based slug attempts all landed on 404, resolve via Insights search.
@@ -286,29 +281,34 @@ def fetch_one(name: str, pcc_slug: Optional[str]) -> Dict[str, Any]:
         if search_slug and search_slug not in slugs:
             time.sleep(SLEEP_SECONDS)
             html, _status = fetch_project_page_html_with_status(search_slug)
+            if _status is None or _status in (401, 403, 429) or _status >= 500:
+                fetch_failed = True
             if html:
                 if is_archived_insights_page(html):
                     row["insights_slug_used"] = search_slug
                     row["health_tier"] = "Archived"
-                    row["overall_score"] = None
                     return row
-                score = overall_score_from_page_html(html)
                 time.sleep(SLEEP_SECONDS)
                 tier, last_badge_status = tier_from_badge_head(search_slug)
+                if last_badge_status in (0, 401, 403, 429) or last_badge_status >= 500:
+                    fetch_failed = True
                 if tier:
                     row["insights_slug_used"] = search_slug
                     row["health_tier"] = tier
-                    row["overall_score"] = score
                     return row
             tier, last_badge_status = tier_from_badge_head(search_slug)
+            if last_badge_status in (0, 401, 403, 429) or last_badge_status >= 500:
+                fetch_failed = True
             time.sleep(SLEEP_SECONDS)
             if tier:
+                if fetch_failed:
+                    row["error"] = "fetch_failed"
+                    return row
                 row["insights_slug_used"] = search_slug
                 row["health_tier"] = tier
-                row["overall_score"] = None
                 return row
 
-    row["error"] = "not_found"
+    row["error"] = "fetch_failed" if fetch_failed else "not_found"
     if last_badge_status is not None:
         row["http_status_last"] = last_badge_status
     return row
@@ -334,16 +334,21 @@ def main() -> None:
         pcc = yaml.safe_load(f.read())
 
     projects_in = iter_pcc_projects(pcc, max_projects=args.max_projects)
+    if not projects_in:
+        raise SystemExit("No PCC projects found; refusing to replace the health snapshot")
     results: List[Dict[str, Any]] = []
     for i, (name, pcc_slug, _origin) in enumerate(projects_in):
         print(f"[{i + 1}/{len(projects_in)}] {name!r} ...", flush=True)
         results.append(fetch_one(name, pcc_slug))
         time.sleep(SLEEP_SECONDS)
 
+    failed = [row["name"] for row in results if row.get("error") == "fetch_failed"]
+    if failed:
+        raise SystemExit(f"Insights requests failed for {len(failed)} projects; snapshot not replaced: {', '.join(failed)}")
+
     out_doc: Dict[str, Any] = {
         "source": "LFX Insights (project page SSR + badge; archived status from page)",
         "pcc_source_file": "datasources/pcc_projects.yaml",
-        "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "projects": results,
     }
 

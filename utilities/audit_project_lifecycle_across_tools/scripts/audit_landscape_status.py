@@ -760,72 +760,6 @@ def write_full_status_markdown(
         f.write("\n".join(lines) + "\n")
 
 
-def write_project_health_markdown(
-    all_rows: List[Tuple[str, str, str, str, str, str, str, str, str, str]],
-) -> None:
-    lines: List[str] = []
-    lines.append("# CNCF Project Health")
-    lines.append("")
-
-    def fmt(v: str) -> str:
-        return v if v else "-"
-
-    def to_health_row(row: Tuple[str, str, str, str, str, str, str, str, str, str]) -> List[str]:
-        name, _pcc_slug, _landscape_slug, pcc_status, _l_status, _cm_status, _d_status, _a_status, lfx_tier, lfx_score = row
-        return [name, fmt(pcc_status), fmt(lfx_tier), fmt(lfx_score)]
-
-    def section(title: str, rows: List[Tuple[str, str, str, str, str, str, str, str, str, str]]) -> List[str]:
-        out: List[str] = []
-        out.append(f"## {title}")
-        out.append("")
-        if not rows:
-            out.append("_No entries._")
-            out.append("")
-            return out
-        sorted_rows = sorted(rows, key=lambda r: r[0].lower())
-        out.extend(render_markdown_table(
-            [
-                "Project",
-                f"[PCC Status]({PCC_DATASOURCE_REL})",
-                f"[Insights Health]({LFX_HEALTH_REL})",
-                f"[Health Score]({LFX_HEALTH_REL})",
-            ],
-            [to_health_row(r) for r in sorted_rows],
-        ))
-        out.append("")
-        return out
-
-    by_cat: Dict[str, List[Tuple[str, str, str, str, str, str, str, str, str, str]]] = {
-        "graduated": [],
-        "incubating": [],
-        "sandbox": [],
-        "forming": [],
-        "archived": [],
-        "prospect": [],
-    }
-    anomalies: List[Tuple[str, str, str, str, str, str, str, str, str, str]] = []
-    anomaly_statuses = {"graduated", "incubating", "sandbox"}
-
-    for row in all_rows:
-        pcc_status = normalize_status(row[3])
-        if pcc_status in by_cat:
-            by_cat[pcc_status].append(row)
-        health_score = (row[9] or "").strip()
-        if pcc_status in anomaly_statuses and not health_score:
-            anomalies.append(row)
-
-    lines.extend(section("Anomalies", anomalies))
-    lines.extend(section("Graduated", by_cat["graduated"]))
-    lines.extend(section("Incubating", by_cat["incubating"]))
-    lines.extend(section("Sandbox", by_cat["sandbox"]))
-    lines.extend(section("Forming", by_cat["forming"]))
-    lines.extend(section("Archived", by_cat["archived"]))
-    lines.extend(section("Prospect", by_cat["prospect"]))
-
-    with open(PROJECT_HEALTH_OUTPUT_PATH, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
-
-
 def main() -> None:
     ensure_dirs()
     pcc = load_pcc_yaml()
@@ -840,7 +774,6 @@ def main() -> None:
     maintainers_map = build_foundation_status_map(maintainers)
     devstats_map = build_devstats_status_map(devstats_html)
     artwork_map = build_artwork_status_map(artwork_readme)
-    lfx_map, _ = load_lfx_health_map()
     expected = collect_pcc_expected_statuses(pcc)
 
     combined_rows: List[Tuple[str, str, str, str, str, str, str, str, str, str]] = []
@@ -908,19 +841,8 @@ def main() -> None:
         d_status = normalize_status(d_status_raw) if d_status_raw else ""
         a_status = normalize_status(a_status_raw) if a_status_raw else ""
 
-        lfx_tier_raw = ""
-        lfx_score_raw = ""
-        for k in query_keys:
-            if k in lfx_map:
-                t, s = lfx_map[k]
-                lfx_tier_raw = t or ""
-                lfx_score_raw = s or ""
-                break
-        lfx_tier = (lfx_tier_raw or "").strip()
-        lfx_score = (lfx_score_raw or "").strip()
-
         slug_disp = l_slug if l_slug else "-"
-        all_rows.append((name, pcc_slug, slug_disp, norm_pcc, l_status, cm_status, d_status, a_status, lfx_tier, lfx_score))
+        all_rows.append((name, pcc_slug, slug_disp, norm_pcc, l_status, cm_status, d_status, a_status, "", ""))
 
         # Anomaly criteria:
         # - Any missing value in any source (displayed as '-' later; Landscape missing is already '-')
@@ -937,11 +859,10 @@ def main() -> None:
         any_missing = (l_status == "-") or (not cm_status) or (not m_status) or (not d_status) or (not a_status)
 
         if any_missing or landscape_mismatch or landscape_slug_missing or landscape_slug_mismatch or clomonitor_mismatch or maintainer_mismatch or devstats_mismatch or artwork_mismatch:
-            combined_rows.append((name, pcc_slug, slug_disp, norm_pcc, l_status, cm_status, d_status, a_status, lfx_tier, lfx_score))
+            combined_rows.append((name, pcc_slug, slug_disp, norm_pcc, l_status, cm_status, d_status, a_status, "", ""))
 
     write_audit_markdown(combined_rows, maintainer_statuses)
     write_full_status_markdown(all_rows, maintainer_statuses)
-    write_project_health_markdown(all_rows)
     print(f"Wrote audit with {len(combined_rows)} mismatches to {AUDIT_OUTPUT_PATH}")
 
 
