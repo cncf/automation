@@ -13,6 +13,15 @@ spec.loader.exec_module(audit)
 
 
 class MaintainerStatusTests(unittest.TestCase):
+    def test_kubernetes_steering_alias_is_specific(self):
+        unrelated = [{"Lifecycle": "Sandbox", "Project": "Kubernetes AI Toolchain Operator (KAITO)"}]
+        self.assertNotIn("kubernetes", audit.build_foundation_status_map(unrelated))
+        statuses = audit.build_foundation_status_map(
+            unrelated + [{"Lifecycle": "Graduated", "Project": "Kubernetes steering"}]
+        )
+        self.assertEqual(statuses["kubernetes"], "graduated")
+        self.assertEqual(statuses["kubernetes steering"], "graduated")
+
     def test_grouped_csv_and_invalid_header(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "maintainers.csv"
@@ -36,10 +45,10 @@ class MaintainerStatusTests(unittest.TestCase):
             root = Path(directory)
             source = root / "maintainers.csv"
             source.write_text(
-                "Lifecycle,Project\nGraduated,Matching\nSandbox,Mismatched\n",
+                "Lifecycle,Project\nGraduated,Matching\nSandbox,Mismatched\nGraduated,Kubernetes steering\n",
                 encoding="utf-8",
             )
-            rows = [(name, name.lower(), "graduated") for name in ("Matching", "Mismatched", "Missing")]
+            rows = [(name, name.lower(), "graduated") for name in ("Matching", "Mismatched", "Missing", "Kubernetes")]
             statuses = {name.lower(): "graduated" for name, _, _ in rows}
             slugs = {name.lower(): slug for name, slug, _ in rows}
             with (
@@ -69,7 +78,9 @@ class MaintainerStatusTests(unittest.TestCase):
                 self.assertIn("| Mismatched | mismatched | mismatched | graduated | graduated | graduated | sandbox |", report)
                 self.assertIn("| Missing | missing | missing | graduated | graduated | graduated | - |", report)
                 self.assertNotIn("| Matching |", report)
+                self.assertNotIn("| Kubernetes |", report)
             self.assertIn("| Matching | matching | matching | graduated | graduated | graduated | graduated |", full_report)
+            self.assertIn("| Kubernetes | kubernetes | kubernetes | graduated | graduated | graduated | graduated |", full_report)
 
 
 if __name__ == "__main__":

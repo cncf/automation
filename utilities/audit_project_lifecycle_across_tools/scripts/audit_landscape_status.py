@@ -475,7 +475,10 @@ def build_foundation_status_map(entries: List[Dict[str, str]]) -> Dict[str, str]
         status = normalize_status(entry.get("Lifecycle") or "")
         if not name or not status:
             continue
-        for key in generate_aliases_from_landscape(name, {}):
+        aliases = generate_aliases_from_landscape(name, {})
+        if normalize_key(name) == "kubernetes steering":
+            aliases.append("kubernetes")
+        for key in aliases:
             if key and key not in name_to_status:
                 name_to_status[key] = status
     return name_to_status
