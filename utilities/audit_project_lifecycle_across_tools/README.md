@@ -1,6 +1,6 @@
 # Project Status Audit
 
-This utility generates a canonical list of CNCF project statuses from the LFX PCC API and audits that source of truth against CNCF Landscape, CLOMonitor, the Foundation maintainers CSV, DevStats, and Artwork. A separate workflow reports [LFX Insights](https://insights.linuxfoundation.org/) health tiers.
+This utility generates a canonical list of CNCF project statuses from the LFX V2 Query Service and audits that source of truth against CNCF Landscape, CLOMonitor, the Foundation maintainers CSV, DevStats, and Artwork. A separate workflow reports [LFX Insights](https://insights.linuxfoundation.org/) health tiers.
 
 ## What it does
 
@@ -23,14 +23,14 @@ This utility generates a canonical list of CNCF project statuses from the LFX PC
 
 | Path | Role |
 |------|------|
-| `scripts/fetch_pcc_projects.py` | Calls LFX PCC API; writes `pcc_projects.yaml` (requires `LFX_TOKEN`) |
+| `scripts/fetch_pcc_projects.py` | Queries LFX V2 project resources; writes `pcc_projects.yaml` (requires `LFX_TOKEN`) |
 | `scripts/fetch_lfx_insights_health.py` | Builds a word-only `lfx_insights_health.yaml` from Insights project pages + badge (no token; archived status from page) |
 | `scripts/generate_project_health.py` | Builds `audit/project_health.md` from the PCC list and health snapshot |
 | `scripts/audit_landscape_status.py` | Compares lifecycle sources and writes the status audit reports |
 | `scripts/landscape_source_diff.py` | Compare `landscape.yml` to `pcc_projects.yaml` + `clomonitor.yaml`; flags landscape drift and PCC↔CLOMonitor disagreements → `audit/landscape_data_integrity_audit/landscape_source_diff.{md,json}` |
 | `scripts/repo_url_landscape_healthcheck.py` | Build both PCC-focused and CLOMonitor-focused repo URL anomalies from `landscape_source_diff.json` (`repo_url` findings) using `curl` checks, GitHub org-match alignment, and final destination comparison → `audit/landscape_data_integrity_audit/repo_url_pcc_landscape_anomalies.md`, `audit/landscape_data_integrity_audit/repo_url_landscape_clomonitor_anomalies.md` |
 | `.github/workflows/sync-pcc-and-audit-statuses.yml` | Manual workflow: PCC + snapshots + audit → PR |
-| `.github/workflows/landscape-data-content-auditor.yml` | Manual workflow: runs both landscape audit scripts; opens a PR only if `audit/landscape_data_integrity_audit/*.{md,json}` change (no `LFX_TOKEN`) |
+| `.github/workflows/landscape-data-content-auditor.yml` | Manual workflow: mint a production V2 M2M token, refresh PCC/Landscape/CLOMonitor inputs, run both audit scripts, and open a PR |
 | `.github/workflows/sync-lfx-insights-health.yml` | Weekly (Sunday UTC) + manual: refresh the Insights snapshot and health report → PR |
 | `datasources/pcc_projects.yaml` | Generated PCC data |
 | `datasources/lfx_insights_health.yaml` | Generated Insights health tiers |
@@ -44,7 +44,7 @@ This utility generates a canonical list of CNCF project statuses from the LFX PC
 
 ## Data sources
 
-- **PCC:** LFX `project-service` API (see `fetch_pcc_projects.py`)
+- **PCC:** LFX V2 Query Service (see `fetch_pcc_projects.py`)
 - **Landscape:** `https://raw.githubusercontent.com/cncf/landscape/master/landscape.yml`
 - **CLOMonitor:** `https://raw.githubusercontent.com/cncf/clomonitor/main/data/cncf.yaml`
 - **Maintainers:** `https://raw.githubusercontent.com/cncf/foundation/main/project-maintainers-.project.csv`
@@ -56,7 +56,7 @@ This utility generates a canonical list of CNCF project statuses from the LFX PC
 
 ### PCC sync + audit
 
-1. Make the organization secrets **`LFX_PROD_CLIENT_ID`** and **`LFX_PROD_CLIENT_SECRET`** available to the repository. The workflow exchanges them for a short-lived production V1 token.
+1. Make the organization secrets **`LFX_PROD_CLIENT_ID`** and **`LFX_PROD_CLIENT_SECRET`** available to the repository. The workflow exchanges them for a short-lived production V2 token.
 2. Ensure Actions can write contents and open PRs with `GITHUB_TOKEN`.
 3. **Actions → “Sync PCC and Audit CNCF Project Statuses” → Run workflow**
 4. Review the PR: `pcc_projects.yaml`, `datasources/**`, `audit/status_audit.md`, `audit/all_statuses.md`
@@ -68,11 +68,13 @@ This utility generates a canonical list of CNCF project statuses from the LFX PC
 
 This workflow uses the committed PCC snapshot. Run and merge the PCC sync first to refresh the project list. Transient Insights request failures stop publication instead of replacing the snapshot with missing results.
 
-### Landscape data content auditor (no `LFX_TOKEN`)
+### Landscape data content auditor
 
-1. Ensure `datasources/landscape.yml`, `datasources/pcc_projects.yaml`, and `datasources/clomonitor.yaml` are present on the default branch (typically refreshed by the PCC sync workflow).
-2. **Actions → “Landscape Data Content Auditor” → Run workflow**
-3. If outputs under `audit/landscape_data_integrity_audit/` change, the workflow opens or updates a PR with only those files (`landscape_source_diff.{md,json}`, `repo_url_pcc_landscape_anomalies.md`, `repo_url_landscape_clomonitor_anomalies.md`).
+1. Make the organization secrets **`LFX_PROD_CLIENT_ID`** and **`LFX_PROD_CLIENT_SECRET`** available to the repository.
+2. **Actions → “Landscape Data Content Auditor” → Run workflow**. The workflow mints a V2 token, refreshes active PCC projects, Landscape, and CLOMonitor, then generates the audit reports.
+3. Review the PR containing changed input snapshots and reports under `datasources/` and `audit/landscape_data_integrity_audit/`.
+
+The organization comparison checks every GitHub owner listed in CLOMonitor against the PCC owner. Missing or non-GitHub URLs are reported separately; owner comparison does not follow redirects.
 
 ## Run locally
 
@@ -94,10 +96,11 @@ python scripts/fetch_lfx_insights_health.py
 python scripts/generate_project_health.py
 ```
 
-**Landscape vs PCC / CLOMonitor diff** (requires `landscape.yml`, `pcc_projects.yaml`, `clomonitor.yaml` under `datasources/`):
+**Landscape vs PCC / CLOMonitor diff** (requires `landscape.yml`, `landscape_audit_pcc_projects.yaml`, `clomonitor.yaml` under `datasources/`):
 
 ```bash
 cd utilities/audit_project_lifecycle_across_tools
+python scripts/fetch_pcc_projects.py --active-only --output datasources/landscape_audit_pcc_projects.yaml
 python scripts/landscape_source_diff.py
 ```
 

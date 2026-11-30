@@ -26,7 +26,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r utilities/audit_project_lifecycle_across_tools/requirements.txt
 
-      - name: Mint LFX V1 token
+      - name: Mint LFX V2 token
         env:
           LFX_CLIENT_ID: ${{ secrets.LFX_PROD_CLIENT_ID }}
           LFX_CLIENT_SECRET: ${{ secrets.LFX_PROD_CLIENT_SECRET }}
@@ -35,7 +35,7 @@ jobs:
           test -n "$LFX_CLIENT_ID" && test -n "$LFX_CLIENT_SECRET"
           response="$(jq -n --arg id "$LFX_CLIENT_ID" --arg secret "$LFX_CLIENT_SECRET" \
             '{grant_type: "client_credentials", client_id: $id, client_secret: $secret,
-              audience: "https://api-gw.platform.linuxfoundation.org/"}' \
+              audience: "https://lfx-api.v2.cluster.lfx.dev/"}' \
             | curl --fail --silent --show-error --request POST \
                 --header 'content-type: application/json' --data-binary @- \
                 https://linuxfoundation.auth0.com/oauth/token)"
@@ -91,13 +91,13 @@ jobs:
             Automated update of CNCF project status audit outputs.
 
             This PR includes:
-            - **PCC projects** (`pcc_projects.yaml`): Source of truth from LFX PCC API
+            - **PCC projects** (`pcc_projects.yaml`): Source of truth from LFX V2 Query Service
             - **Status audit** (`audit/status_audit.md`): Anomalies and mismatches across sources
             - **Full status report** (`audit/all_statuses.md`): Complete project status comparison
             - **Data source snapshots** (`datasources/**`): Reproducible snapshots of external sources
 
             Sources audited:
-            - LFX PCC API (project-service/v1/projects, Foundation: CNCF a0941000002wBz4AAE)
+            - LFX V2 Query Service (CNCF projects under the CNCF parent, Foundation: CNCF a0941000002wBz4AAE)
             - CNCF Landscape
             - CLOMonitor
             - DevStats
