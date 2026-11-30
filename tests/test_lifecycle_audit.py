@@ -46,6 +46,8 @@ class HealthTests(unittest.TestCase):
             health.write_health_report(rows, str(output))
             report = output.read_text(encoding="utf-8")
         anomalies = report.split("## Graduated")[0]
+        self.assertLess(anomalies.index("## Anomalies - Graduated"), anomalies.index("## Anomalies - Incubating"))
+        self.assertLess(anomalies.index("## Anomalies - Incubating"), anomalies.index("## Anomalies - Sandbox"))
         for name in ("Concerning", "Critical", "Missing", "Unavailable"):
             self.assertIn(f"| {name} |", anomalies)
         for name in ("Excellent", "Healthy", "Fair", "Archived"):
