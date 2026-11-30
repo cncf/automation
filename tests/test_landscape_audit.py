@@ -1,0 +1,169 @@
+import importlib.util
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+import yaml
+
+
+SCRIPT = Path(__file__).resolve().parents[1] / "utilities/audit_project_lifecycle_across_tools/scripts/landscape_source_diff.py"
+spec = importlib.util.spec_from_file_location("landscape_source_diff", SCRIPT)
+audit = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(audit)
+fetch_spec = importlib.util.spec_from_file_location("fetch_pcc_projects", SCRIPT.parent / "fetch_pcc_projects.py")
+fetch = importlib.util.module_from_spec(fetch_spec)
+fetch_spec.loader.exec_module(fetch)
+
+
+class GithubOrganizationTests(unittest.TestCase):
+    def test_compare_all_clomonitor_owners_case_insensitively(self):
+        result = audit.compare_github_orgs(
+            "https://github.com/Example/project",
+            "https://github.com/example/other",
+            ["https://github.com/example/repo", "https://github.com/other/repo"],
+        )
+        self.assertEqual(result["pcc_owner"], "example")
+        self.assertEqual(result["landscape_status"], "Match")
+        self.assertEqual(result["clomonitor_owners"], ["example", "other"])
+        self.assertEqual(result["clomonitor_status"], "Mismatch")
+
+    def test_missing_and_non_github_urls_are_not_matches(self):
+        result = audit.compare_github_orgs("https://example.com", "", ["https://example.org/repo"])
+        self.assertIsNone(result["pcc_owner"])
+        self.assertEqual(result["landscape_status"], "Missing")
+        self.assertEqual(result["clomonitor_status"], "Not GitHub")
+        result = audit.compare_github_orgs("https://example.com", "https://github.com/example/repo", [])
+        self.assertEqual(result["landscape_status"], "PCC not comparable")
+        self.assertEqual(result["clomonitor_status"], "Missing")
+
+    def test_incomplete_clomonitor_urls_are_not_full_matches(self):
+        for unavailable in ("", "https://gitlab.com/example/repo"):
+            with self.subTest(unavailable=unavailable):
+                result = audit.compare_github_orgs(
+                    "https://github.com/example/main",
+                    "https://github.com/example/main",
+                    ["https://github.com/example/repo", unavailable],
+                )
+                self.assertEqual(result["clomonitor_status"], "Incomplete")
+        result = audit.compare_github_orgs(
+            "https://github.com/example/main", "", ["https://github.com/other/repo", ""]
+        )
+        self.assertEqual(result["clomonitor_status"], "Mismatch")
+
+
+class LandscapeAuditTests(unittest.TestCase):
+    def test_clomonitor_display_name_matches_when_slugs_differ(self):
+        pcc = {"name": "AI Runway", "slug": "ai-runway"}
+        clo = {"name": "airunway", "display_name": "AI Runway"}
+        item = {"name": "AI Runway", "extra": {"lfx_slug": "ai-runway"}}
+        matched_pcc, matched_clo, _ = audit.resolve_pcc_clo(
+            item, {"ai-runway": pcc}, {"ai runway": pcc}, {"ai runway": clo, "airunway": clo}
+        )
+        self.assertIs(matched_pcc, pcc)
+        self.assertIs(matched_clo, clo)
+
+    def test_summary_includes_secondary_repository_org_mismatch(self):
+        result = audit.compare_github_orgs(
+            "https://github.com/example/main", "https://github.com/example/main",
+            ["https://github.com/example/main", "https://github.com/other/repo"],
+        )
+        row = {"name": "Example", "maturity": "sandbox", "matched_landscape": True,
+               "matched_clomonitor": True, "github_orgs": result, "findings": []}
+        text = audit.render_markdown({"projects": [row]})
+        self.assertIn("**With findings or organization mismatches:** 1", text)
+        self.assertIn("**With GitHub organization mismatches:** 1", text)
+
+    def test_pcc_first_report_includes_missing_and_unmarked_projects(self):
+        pcc = {"active_projects": [
+            {"name": "Alpha", "slug": "alpha", "status": "Active", "category": "Graduated", "repository_url": "https://github.com/alpha/main"},
+            {"name": "Beta", "slug": "beta", "status": "Active", "category": "Other", "repository_url": "https://github.com/beta/main"},
+            {"name": "Gamma", "slug": "gamma", "status": "Active", "category": "Sandbox", "repository_url": "https://github.com/gamma/main"},
+            {"name": "Delta", "slug": "delta", "status": "Active", "category": "Sandbox", "repository_url": "https://github.com/delta/main"},
+            {"name": "Old", "slug": "old", "status": "Archived", "category": "Sandbox"},
+            {"name": "TAG", "slug": "tag", "status": "Active", "category": "TAG"},
+        ]}
+        landscape = {"landscape": [{"name": "Category", "subcategories": [{"name": "Group", "items": [
+            {"name": "Alpha", "repo_url": "https://github.com/alpha/other", "extra": {"lfx_slug": "alpha", "clomonitor_name": "alpha"}},
+            {"name": "Delta", "repo_url": "https://github.com/vendor/delta"},
+            {"name": "Delta", "repo_url": "https://github.com/delta/delta", "project": "sandbox", "extra": {"lfx_slug": "delta"}},
+        ]}]}]}
+        clo = [
+            {"name": "alpha", "repositories": [{"url": "https://github.com/alpha/repo"}, {"url": "https://github.com/other/repo"}]},
+            {"name": "beta", "repositories": [{"url": "https://github.com/beta/repo"}]},
+            {"name": "delta", "repositories": [{"url": "https://github.com/delta/repo"}]},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, value in (("pcc.yaml", pcc), ("landscape.yaml", landscape), ("clo.yaml", clo)):
+                (root / name).write_text(yaml.safe_dump(value), encoding="utf-8")
+            with (
+                patch.object(audit, "PCC_PATH", str(root / "pcc.yaml")),
+                patch.object(audit, "LANDSCAPE_PATH", str(root / "landscape.yaml")),
+                patch.object(audit, "CLOMONITOR_PATH", str(root / "clo.yaml")),
+                patch.object(audit, "urls_resolve_to_same_destination", return_value=False),
+                patch.object(audit, "urls_resolve_to_same_github_org", return_value=False),
+            ):
+                report = audit.build_report()
+        rows = {row["name"]: row for row in report["projects"]}
+        self.assertEqual(set(rows), {"Alpha", "Beta", "Gamma", "Delta"})
+        self.assertEqual(len(report["projects"]), 4)
+        self.assertTrue(rows["Alpha"]["matched_landscape"])
+        self.assertEqual(rows["Alpha"]["github_orgs"]["landscape_status"], "Match")
+        self.assertEqual(rows["Alpha"]["github_orgs"]["clomonitor_status"], "Mismatch")
+        self.assertEqual(rows["Beta"]["maturity"], "Other")
+        self.assertFalse(rows["Beta"]["matched_landscape"])
+        self.assertEqual(rows["Beta"]["github_orgs"]["clomonitor_status"], "Match")
+        self.assertEqual(rows["Delta"]["github_orgs"]["landscape_status"], "Match")
+        self.assertFalse(rows["Gamma"]["matched_clomonitor"])
+        text = audit.render_markdown(report)
+        self.assertIn("| Alpha | graduated | alpha | alpha | Match | alpha, other | Mismatch |", text)
+        self.assertIn("| Beta | Other | Missing | Matched |", text)
+        self.assertIn("| Gamma | sandbox | Missing | Missing |", text)
+
+    def test_pcc_page_requires_valid_data(self):
+        session = Mock()
+        for invalid in ({}, {"Data": None}, {"Data": [None]}):
+            with self.subTest(payload=invalid):
+                session.get.return_value.json.return_value = invalid
+                with self.assertRaises(ValueError):
+                    fetch.fetch_page(session, 0, 100)
+        session.get.return_value.json.return_value = {"Data": []}
+        self.assertEqual(fetch.fetch_page(session, 0, 100), {"Data": []})
+
+    def test_invalid_source_snapshots_fail_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "source.yaml"
+            path.write_text("- invalid\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                audit.load_clomonitor_indexes(str(path))
+            path.write_text("active_projects: []\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                audit.load_active_pcc_projects(str(path))
+            path.write_text("landscape:\n  - category: invalid\n", encoding="utf-8")
+            with patch.object(audit, "LANDSCAPE_PATH", str(path)):
+                with self.assertRaisesRegex(ValueError, "no items"):
+                    audit.build_report()
+
+    def test_active_only_output_preserves_nonstandard_categories(self):
+        records = [
+            {"Name": "Alpha", "Status": "Active", "Category": "Other", "Foundation": {"ID": fetch.FOUNDATION_ID_CNCF}},
+            {"Name": "TAG", "Status": "Active", "Category": "TAG", "Foundation": {"ID": fetch.FOUNDATION_ID_CNCF}},
+            {"Name": "Archived", "Status": "Archived", "Category": "Sandbox", "Foundation": {"ID": fetch.FOUNDATION_ID_CNCF}},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "pcc.yaml"
+            with (
+                patch.object(sys, "argv", ["fetch_pcc_projects.py", "--active-only", "--output", str(output)]),
+                patch.object(fetch, "get_lfx_token", return_value="dummy"),
+                patch.object(fetch, "fetch_page", side_effect=[{"Data": records}, {"Data": []}]),
+                patch.object(fetch.time, "sleep"),
+            ):
+                fetch.main()
+            result = yaml.safe_load(output.read_text(encoding="utf-8"))
+        self.assertEqual([row["name"] for row in result["active_projects"]], ["Alpha"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import os
 import sys
 import time
@@ -34,7 +35,12 @@ def fetch_page(session: requests.Session, offset: int, limit: int) -> Dict[str, 
     params = {"offset": offset, "limit": limit}
     response = session.get(API_URL, params=params, timeout=30)
     response.raise_for_status()
-    return response.json()
+    payload = response.json()
+    if not isinstance(payload, dict) or not isinstance(payload.get("Data"), list):
+        raise ValueError(f"Invalid PCC response at offset {offset}: Data must be an array")
+    if any(not isinstance(item, dict) for item in payload["Data"]):
+        raise ValueError(f"Invalid PCC project record at offset {offset}")
+    return payload
 
 
 def project_to_record(p: Dict[str, Any]) -> Dict[str, Any]:
@@ -62,8 +68,12 @@ def category_rank(category: Any) -> int:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Fetch CNCF projects from PCC.")
+    parser.add_argument("--active-only", action="store_true", help="Write all active CNCF projects except TAGs.")
+    parser.add_argument("--output", default=OUTPUT_PATH, help="Output YAML path.")
+    args = parser.parse_args()
     # Ensure datasources directory exists
-    os.makedirs(DATASOURCES_DIR, exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
     token = get_lfx_token()
     session = requests.Session()
     session.headers.update(
@@ -139,21 +149,24 @@ def main() -> None:
             # unknown categories ignored from grouping to mimic calendar focus
             pass
 
-    output: Dict[str, Any] = {
-        "source": "LFX PCC project-service",
-        "foundation_id": FOUNDATION_ID_CNCF,
-        "categories": categories,
-        "forming_projects": forming_records,
-        "archived_projects": archived_records,
-    }
+    output: Dict[str, Any] = {"source": "LFX PCC project-service", "foundation_id": FOUNDATION_ID_CNCF}
+    if args.active_only:
+        output["active_projects"] = [record for record in active_records if record.get("category") != "TAG"]
+        if not output["active_projects"]:
+            raise ValueError("No active CNCF projects found; refusing to write an empty snapshot")
+    else:
+        output.update({"categories": categories, "forming_projects": forming_records, "archived_projects": archived_records})
 
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
+    with open(args.output, "w", encoding="utf-8") as f:
         yaml.safe_dump(output, f, sort_keys=False, allow_unicode=True)
 
-    print(
-        f"Wrote {sum(len(v) for v in categories.values())} active projects, "
-        f"{len(forming_records)} forming projects, and {len(archived_records)} archived projects to {OUTPUT_PATH}"
-    )
+    if args.active_only:
+        print(f"Wrote {len(output['active_projects'])} active projects to {args.output}")
+    else:
+        print(
+            f"Wrote {sum(len(v) for v in categories.values())} active projects, "
+            f"{len(forming_records)} forming projects, and {len(archived_records)} archived projects to {args.output}"
+        )
 
 
 if __name__ == "__main__":

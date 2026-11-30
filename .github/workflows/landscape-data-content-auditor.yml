@@ -26,12 +26,31 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r utilities/audit_project_lifecycle_across_tools/requirements.txt
 
-      - name: Validate required datasource snapshots exist
+      - name: Mint LFX V1 token
+        env:
+          LFX_CLIENT_ID: ${{ secrets.LFX_PROD_CLIENT_ID }}
+          LFX_CLIENT_SECRET: ${{ secrets.LFX_PROD_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          test -n "$LFX_CLIENT_ID" && test -n "$LFX_CLIENT_SECRET"
+          response="$(jq -n --arg id "$LFX_CLIENT_ID" --arg secret "$LFX_CLIENT_SECRET" \
+            '{grant_type: "client_credentials", client_id: $id, client_secret: $secret,
+              audience: "https://api-gw.platform.linuxfoundation.org/"}' \
+            | curl --fail --silent --show-error --request POST \
+                --header 'content-type: application/json' --data-binary @- \
+                https://linuxfoundation.auth0.com/oauth/token)"
+          token="$(jq -er '.access_token | strings | select(length > 0)' <<< "$response")"
+          jq -e '(.token_type | ascii_downcase) == "bearer"' <<< "$response" > /dev/null
+          echo "::add-mask::$token"
+          echo "LFX_TOKEN=$token" >> "$GITHUB_ENV"
+
+      - name: Refresh audit inputs
         working-directory: ./utilities/audit_project_lifecycle_across_tools
         run: |
-          test -f datasources/landscape.yml || (echo "Missing datasources/landscape.yml" >&2; exit 1)
-          test -f datasources/pcc_projects.yaml || (echo "Missing datasources/pcc_projects.yaml" >&2; exit 1)
-          test -f datasources/clomonitor.yaml || (echo "Missing datasources/clomonitor.yaml" >&2; exit 1)
+          set -euo pipefail
+          python scripts/fetch_pcc_projects.py --active-only --output datasources/landscape_audit_pcc_projects.yaml
+          curl -fsSL https://raw.githubusercontent.com/cncf/landscape/master/landscape.yml -o datasources/landscape.yml
+          curl -fsSL https://raw.githubusercontent.com/cncf/clomonitor/main/data/cncf.yaml -o datasources/clomonitor.yaml
 
       - name: Run landscape source diff audit
         working-directory: ./utilities/audit_project_lifecycle_across_tools
@@ -66,17 +85,21 @@ jobs:
             Automated refresh of landscape content auditing outputs.
 
             This PR updates:
+            - PCC, Landscape, and CLOMonitor input snapshots in `datasources/`
             - `audit/landscape_data_integrity_audit/landscape_source_diff.md`
             - `audit/landscape_data_integrity_audit/landscape_source_diff.json`
             - `audit/landscape_data_integrity_audit/repo_url_pcc_landscape_anomalies.md`
             - `audit/landscape_data_integrity_audit/repo_url_landscape_clomonitor_anomalies.md`
 
             Data sources used:
-            - `datasources/landscape.yml`
-            - `datasources/pcc_projects.yaml`
-            - `datasources/clomonitor.yaml`
+            - LFX PCC API (active CNCF projects)
+            - CNCF Landscape
+            - CLOMonitor
           branch: automation/landscape-data-content-auditor
           add-paths: |
+            utilities/audit_project_lifecycle_across_tools/datasources/landscape_audit_pcc_projects.yaml
+            utilities/audit_project_lifecycle_across_tools/datasources/landscape.yml
+            utilities/audit_project_lifecycle_across_tools/datasources/clomonitor.yaml
             utilities/audit_project_lifecycle_across_tools/audit/landscape_data_integrity_audit/landscape_source_diff.md
             utilities/audit_project_lifecycle_across_tools/audit/landscape_data_integrity_audit/landscape_source_diff.json
             utilities/audit_project_lifecycle_across_tools/audit/landscape_data_integrity_audit/repo_url_pcc_landscape_anomalies.md

@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
 """
-Compare vendored landscape.yml to PCC and CLOMonitor snapshots in datasources/.
-
-Canonical truth: PCC + CLOMonitor (when both agree). When they disagree, the
-report calls that out alongside landscape drift.
+Compare active CNCF PCC projects with Landscape and CLOMonitor snapshots.
 """
 
 from __future__ import annotations
@@ -28,7 +25,7 @@ except Exception:
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 AUDIT_ROOT = os.path.dirname(SCRIPT_DIR)
 LANDSCAPE_PATH = os.path.join(AUDIT_ROOT, "datasources", "landscape.yml")
-PCC_PATH = os.path.join(AUDIT_ROOT, "datasources", "pcc_projects.yaml")
+PCC_PATH = os.path.join(AUDIT_ROOT, "datasources", "landscape_audit_pcc_projects.yaml")
 CLOMONITOR_PATH = os.path.join(AUDIT_ROOT, "datasources", "clomonitor.yaml")
 OUTPUT_DIR = os.path.join(AUDIT_ROOT, "audit", "landscape_data_integrity_audit")
 
@@ -180,6 +177,34 @@ def github_owner_from_url(url: str) -> Optional[str]:
         return None
     owner = path.split("/", 1)[0].strip().lower()
     return owner or None
+
+
+def compare_github_orgs(pcc_url: str, landscape_url: str, clomonitor_urls: List[str]) -> Dict[str, Any]:
+    pcc_owner = github_owner_from_url(pcc_url)
+    landscape_owner = github_owner_from_url(landscape_url)
+    clo_owners = sorted({owner for url in clomonitor_urls if (owner := github_owner_from_url(url))})
+
+    def comparison(urls: List[str], owners: List[str]) -> str:
+        if not any(urls):
+            return "Missing"
+        if not owners:
+            return "Not GitHub"
+        if not pcc_owner:
+            return "PCC not comparable"
+        if any(owner != pcc_owner for owner in owners):
+            return "Mismatch"
+        if any(not url or not github_owner_from_url(url) for url in urls):
+            return "Incomplete"
+        return "Match"
+
+    return {
+        "pcc_owner": pcc_owner,
+        "pcc_status": "Matchable" if pcc_owner else ("Not GitHub" if pcc_url else "Missing"),
+        "landscape_owner": landscape_owner,
+        "clomonitor_owners": clo_owners,
+        "landscape_status": comparison([landscape_url] if landscape_url else [], [landscape_owner] if landscape_owner else []),
+        "clomonitor_status": comparison(clomonitor_urls, clo_owners),
+    }
 
 
 def curl_check_url(url: str, timeout: int = 20) -> Optional[str]:
@@ -364,36 +389,34 @@ def clo_primary_repo(entry: Dict[str, Any]) -> str:
     return ""
 
 
-def load_pcc_indexes(path: str) -> Tuple[Dict[str, Dict[str, Any]], Dict[str, Dict[str, Any]]]:
-    """by_slug, by_normalized_project_name"""
+def load_active_pcc_projects(path: str) -> List[Dict[str, Any]]:
+    with open(path, "r", encoding="utf-8") as source:
+        doc = yaml.safe_load(source)
+    if not isinstance(doc, dict) or not isinstance(doc.get("active_projects"), list):
+        raise ValueError("Invalid PCC project snapshot")
+    projects: List[Dict[str, Any]] = []
+    for row in doc["active_projects"]:
+        if not isinstance(row, dict) or not row.get("name") or not row.get("status"):
+            raise ValueError("Invalid PCC project")
+        if row["status"] == "Active" and row.get("category") != "TAG":
+            projects.append({**row, "_pcc_tier": row.get("category") or ""})
+    if not projects:
+        raise ValueError("No active PCC projects found")
+    return projects
+
+
+def load_pcc_indexes(projects: List[Dict[str, Any]]) -> Tuple[Dict[str, Dict[str, Any]], Dict[str, Dict[str, Any]]]:
     by_slug: Dict[str, Dict[str, Any]] = {}
     by_name: Dict[str, Dict[str, Any]] = {}
-    if not os.path.isfile(path):
-        return by_slug, by_name
-    with open(path, "r", encoding="utf-8") as f:
-        doc = yaml.safe_load(f.read()) or {}
-    categories = doc.get("categories") or {}
-    for tier in ("Graduated", "Incubating", "Sandbox"):
-        for row in categories.get(tier) or []:
-            if not isinstance(row, dict):
-                continue
-            slug = normalize_slug(row.get("slug"))
-            enriched = {**row, "_pcc_tier": tier}
-            if slug:
-                by_slug[slug] = enriched
-            nk = normalize_key(row.get("name") or "")
-            if nk and nk not in by_name:
-                by_name[nk] = enriched
-    for row in doc.get("archived_projects") or []:
-        if not isinstance(row, dict):
-            continue
+    for row in projects:
         slug = normalize_slug(row.get("slug"))
-        enriched = {**row, "_pcc_tier": "Archived"}
         if slug:
-            by_slug[slug] = enriched
+            if slug in by_slug:
+                raise ValueError(f"Duplicate PCC project slug: {slug}")
+            by_slug[slug] = row
         nk = normalize_key(row.get("name") or "")
         if nk and nk not in by_name:
-            by_name[nk] = enriched
+            by_name[nk] = row
     return by_slug, by_name
 
 
@@ -404,14 +427,19 @@ def load_clomonitor_indexes(path: str) -> Dict[str, Dict[str, Any]]:
         return by_name
     with open(path, "r", encoding="utf-8") as f:
         data = yaml.safe_load(f.read())
-    if not isinstance(data, list):
-        return by_name
+    if not isinstance(data, list) or not data:
+        raise ValueError("Invalid or empty CLOMonitor snapshot")
     for entry in data:
         if not isinstance(entry, dict):
             continue
         k = normalize_slug(entry.get("name"))
         if k:
             by_name[k] = entry
+        display_name = normalize_slug(entry.get("display_name"))
+        if display_name:
+            by_name.setdefault(display_name, entry)
+    if not by_name:
+        raise ValueError("CLOMonitor snapshot contains no named projects")
     return by_name
 
 
@@ -444,11 +472,12 @@ def resolve_pcc_clo(
             pcc = pcc_by_slug[nk]
             notes.append("pcc_via_clo_name")
 
-    if not pcc and not clo:
+    if not pcc:
         nk = normalize_key(name)
         if nk in pcc_by_name:
             pcc = pcc_by_name[nk]
             notes.append("pcc_name")
+    if not clo:
         guess = normalize_slug(name.replace(" ", "-").replace("(", "").replace(")", ""))
         if guess in clo_by_name:
             clo = clo_by_name[guess]
@@ -459,6 +488,12 @@ def resolve_pcc_clo(
         if nk in clo_by_name:
             clo = clo_by_name[nk]
             notes.append("clo_via_pcc_slug")
+
+    if not clo:
+        nk = normalize_slug(name)
+        if nk in clo_by_name:
+            clo = clo_by_name[nk]
+            notes.append("clo_display_name")
 
     return pcc, clo, "+".join(sorted(set(notes))) if notes else "none"
 
@@ -583,29 +618,44 @@ def compare_slug_field(
 def build_report() -> Dict[str, Any]:
     with open(LANDSCAPE_PATH, "r", encoding="utf-8") as f:
         land_doc = yaml.safe_load(f.read()) or {}
+    if not isinstance(land_doc, dict) or not isinstance(land_doc.get("landscape"), list) or not land_doc["landscape"]:
+        raise ValueError("Invalid or empty Landscape snapshot")
+    landscape_items = list_landscape_items(land_doc)
+    if not landscape_items:
+        raise ValueError("Landscape snapshot contains no items")
 
-    pcc_by_slug, pcc_by_name = load_pcc_indexes(PCC_PATH)
+    pcc_projects = load_active_pcc_projects(PCC_PATH)
+    pcc_by_slug, pcc_by_name = load_pcc_indexes(pcc_projects)
     clo_by_name = load_clomonitor_indexes(CLOMONITOR_PATH)
 
     projects_out: List[Dict[str, Any]] = []
+    landscape_matches: Dict[int, List[Tuple[str, str, Dict[str, Any], Optional[Dict[str, Any]], str]]] = {}
 
-    for cat_name, sub_name, item in list_landscape_items(land_doc):
-        name = str(item.get("name") or "").strip()
-        if not name:
+    for cat_name, sub_name, item in landscape_items:
+        if not str(item.get("name") or "").strip():
             continue
-        eff = effective_project(item)
-        if eff not in SCOPE_MATURITIES:
-            continue
+        pcc, clo, match_note = resolve_pcc_clo(item, pcc_by_slug, pcc_by_name, clo_by_name)
+        if pcc is not None:
+            landscape_matches.setdefault(id(pcc), []).append((cat_name, sub_name, item, clo, match_note))
 
+    resolved = []
+    for pcc in pcc_projects:
+        matches = landscape_matches.get(id(pcc))
+        if matches:
+            marked_matches = [match for match in matches if effective_project(match[2]) in SCOPE_MATURITIES]
+            if marked_matches:
+                matches = marked_matches
+        if not matches:
+            clo = clo_by_name.get(normalize_slug(pcc.get("slug"))) or clo_by_name.get(normalize_slug(pcc.get("name")))
+            matches = [("", "", {}, clo, "no_landscape_match")]
+        for cat_name, sub_name, item, clo, match_note in matches:
+            resolved.append((pcc, cat_name, sub_name, item, clo, match_note))
+
+    for pcc, cat_name, sub_name, item, clo, match_note in resolved:
+        name = str(pcc.get("name") or "").strip()
+        eff = effective_project(item) if item else ""
         extra = get_extra(item)
         path = f"{cat_name} / {sub_name}" if cat_name or sub_name else ""
-        pcc, clo, match_note = resolve_pcc_clo(item, pcc_by_slug, pcc_by_name, clo_by_name)
-
-        # PCC is the authoritative CNCF project list. Landscape items with a
-        # `project:` lifecycle marker but no PCC row are non-CNCF LF projects
-        # (e.g. LF AI & Data) and are out of scope for this audit.
-        if pcc is None:
-            continue
 
         land_repo = str(item.get("repo_url") or "").strip()
         land_slug = str(extra.get("lfx_slug") or "").strip()
@@ -615,6 +665,9 @@ def build_report() -> Dict[str, Any]:
 
         pcc_repo = str(pcc.get("repository_url") or "").strip() if pcc else ""
         clo_repo = clo_primary_repo(clo) if clo else ""
+        clo_repositories = clo.get("repositories") if clo else []
+        clo_urls = [str(repo.get("url") or "").strip() if isinstance(repo, dict) else "" for repo in clo_repositories] if isinstance(clo_repositories, list) else []
+        github_orgs = compare_github_orgs(pcc_repo, land_repo, clo_urls)
         pcc_slug = str(pcc.get("slug") or "").strip() if pcc else ""
         clo_name = str(clo.get("name") or "").strip() if clo else ""
         clo_dev = str(clo.get("devstats_url") or "").strip() if clo else ""
@@ -690,17 +743,20 @@ def build_report() -> Dict[str, Any]:
         projects_out.append(
             {
                 "name": name,
+                "landscape_name": str(item.get("name") or "").strip(),
                 "path": path,
-                "maturity": eff,
+                "maturity": pcc_mat or str(pcc.get("category") or "Uncategorized"),
                 "match_note": match_note,
-                "matched_pcc": pcc is not None,
+                "matched_pcc": True,
+                "matched_landscape": bool(item),
                 "matched_clomonitor": clo is not None,
+                "github_orgs": github_orgs,
                 "findings": findings,
             }
         )
 
     return {
-        "source": "datasources vs landscape.yml",
+        "source": "active CNCF PCC projects vs landscape.yml and CLOMonitor",
         "projects": projects_out,
     }
 
@@ -718,13 +774,16 @@ def render_markdown(data: Dict[str, Any]) -> str:
     lines: List[str] = []
     lines.append("# Landscape vs datasources diff")
     lines.append("")
-    lines.append("**Canonical:** `datasources/pcc_projects.yaml` and `datasources/clomonitor.yaml`. ")
-    lines.append("When those two disagree, that is called out. **`landscape.yml` should be updated** to match the agreed sources (or you must reconcile PCC vs CLOMonitor first).")
+    lines.append("**Scope:** active CNCF projects (excluding TAGs) in `datasources/landscape_audit_pcc_projects.yaml`, compared with Landscape and CLOMonitor.")
     lines.append("")
 
     projects = data["projects"]
-    with_findings = [p for p in projects if p["findings"]]
-    unmatched = [p for p in projects if not p["matched_pcc"] and not p["matched_clomonitor"]]
+    org_mismatches = [
+        p for p in projects
+        if "Mismatch" in (p["github_orgs"]["landscape_status"], p["github_orgs"]["clomonitor_status"])
+    ]
+    with_findings = [p for p in projects if p["findings"] or p in org_mismatches]
+    unmatched = [p for p in projects if not p["matched_landscape"] or not p["matched_clomonitor"]]
     landscape_clo_mismatch = [
         f
         for p in projects
@@ -734,12 +793,30 @@ def render_markdown(data: Dict[str, Any]) -> str:
 
     lines.append("## Summary")
     lines.append("")
-    lines.append(f"- **CNCF landscape items in scope:** {len(projects)}")
-    lines.append(f"- **With at least one drift / conflict row:** {len(with_findings)}")
+    lines.append(f"- **PCC project / Landscape rows in scope:** {len(projects)}")
+    lines.append(f"- **With findings or organization mismatches:** {len(with_findings)}")
+    lines.append(f"- **With GitHub organization mismatches:** {len(org_mismatches)}")
     lines.append(
         f"- **Findings where Landscape and CLOMonitor disagree:** {len(landscape_clo_mismatch)}"
     )
-    lines.append(f"- **No PCC and no CLOMonitor match:** {len(unmatched)}")
+    lines.append(f"- **Missing Landscape or CLOMonitor match:** {len(unmatched)}")
+    lines.append("")
+
+    lines.append("## GitHub organization comparison")
+    lines.append("")
+    lines.append("CLOMonitor includes all GitHub repository owners. Missing or non-GitHub URLs make an otherwise matching comparison incomplete; redirects are not resolved in this comparison.")
+    lines.append("")
+    lines.append("| Project | Maturity | PCC organization | Landscape organization | PCC vs Landscape | CLOMonitor organizations | PCC vs CLOMonitor |")
+    lines.append("|---|---|---|---|---|---|---|")
+    for project in sorted(projects, key=lambda row: row["name"].lower()):
+        orgs = project["github_orgs"]
+        pcc_owner = orgs["pcc_owner"] or orgs["pcc_status"]
+        clo_owners = (", ".join(orgs["clomonitor_owners"]) or "—").replace("|", "\\|")
+        lines.append(
+            f"| {fmt_val(project['name'])} | {fmt_val(project['maturity'])} | {fmt_val(pcc_owner)} | "
+            f"{fmt_val(orgs['landscape_owner'])} | {fmt_val(orgs['landscape_status'])} | "
+            f"{clo_owners} | {fmt_val(orgs['clomonitor_status'])} |"
+        )
     lines.append("")
 
     lines.append("## Differences (sorted by field)")
@@ -781,20 +858,19 @@ def render_markdown(data: Dict[str, Any]) -> str:
         )
     lines.append("")
 
-    lines.append("## No datasource match")
+    lines.append("## Missing Landscape or CLOMonitor match")
     lines.append("")
     lines.append(
-        "These are in-scope landscape projects that could not be matched to PCC or CLOMonitor; "
-        "they are usually candidates for upstream/source alignment PRs."
+        "Active PCC projects without a matching Landscape entry or CLOMonitor project."
     )
     lines.append("")
     if not unmatched:
-        lines.append("_All in-scope items resolved to at least PCC or CLOMonitor._")
+        lines.append("_All active PCC projects matched both sources._")
     else:
-        lines.append("| Project | Maturity | Path |")
-        lines.append("|---------|----------|------|")
+        lines.append("| Project | Maturity | Landscape | CLOMonitor |")
+        lines.append("|---------|----------|-----------|------------|")
         for p in sorted(unmatched, key=lambda x: (x["maturity"], x["name"].lower())):
-            lines.append(f"| {p['name']} | {p['maturity']} | {p['path']} |")
+            lines.append(f"| {fmt_val(p['name'])} | {fmt_val(p['maturity'])} | {'Matched' if p['matched_landscape'] else 'Missing'} | {'Matched' if p['matched_clomonitor'] else 'Missing'} |")
 
     return "\n".join(lines)
 
