@@ -1,4 +1,5 @@
 import importlib.util
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +11,100 @@ SCRIPT = REPO_ROOT / "utilities/audit_project_lifecycle_across_tools/scripts/aud
 spec = importlib.util.spec_from_file_location("audit_landscape_status", SCRIPT)
 audit = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(audit)
+sys.path.insert(0, str(SCRIPT.parent))
+import fetch_lfx_insights_health as insights
+import generate_project_health as health
+
+
+class HealthTests(unittest.TestCase):
+    def test_tier_labels_remove_partial_scores(self):
+        self.assertEqual(insights.normalize_health_tier("Concerning* (28/65)"), "Concerning - Partial")
+        self.assertEqual(insights.normalize_health_tier("Fair* (41/65)"), "Fair - Partial")
+        self.assertEqual(insights.normalize_health_tier("Healthy"), "Healthy")
+
+    def test_health_rows_use_snapshot_tiers_and_pcc_slugs(self):
+        pcc = {"categories": {"Graduated": [{"name": "Example Project", "slug": "example"}]}}
+        health_map = {"example": ("Concerning* (28/65)", "28")}
+        self.assertEqual(
+            health.build_health_rows(pcc, health_map),
+            [("Example Project", "graduated", "Concerning - Partial")],
+        )
+
+    def test_health_anomalies_include_low_and_missing_tiers(self):
+        rows = [
+            ("Excellent", "graduated", "Excellent"),
+            ("Healthy", "incubating", "Healthy"),
+            ("Fair", "sandbox", "Fair - Partial"),
+            ("Concerning", "sandbox", "Concerning - Partial"),
+            ("Critical", "graduated", "Critical"),
+            ("Missing", "sandbox", ""),
+            ("Unavailable", "incubating", "Unavailable"),
+            ("Archived", "archived", "Archived"),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "health.md"
+            health.write_health_report(rows, str(output))
+            report = output.read_text(encoding="utf-8")
+        anomalies = report.split("## Graduated")[0]
+        for name in ("Concerning", "Critical", "Missing", "Unavailable"):
+            self.assertIn(f"| {name} |", anomalies)
+        for name in ("Excellent", "Healthy", "Fair", "Archived"):
+            self.assertNotIn(f"| {name} |", anomalies)
+        self.assertNotIn("Health Score", report)
+
+    def test_snapshot_stable_and_unchanged_on_fetch_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            pcc = root / "pcc.yaml"
+            output = root / "health.yaml"
+            pcc.write_text("categories:\n  Graduated:\n    - name: Example\n      slug: example\n", encoding="utf-8")
+            good = {"name": "Example", "pcc_slug": "example", "insights_slug_used": "example", "health_tier": "Fair", "error": None}
+            with (
+                patch.object(insights, "DATASOURCES_DIR", str(root)),
+                patch.object(insights, "PCC_PATH", str(pcc)),
+                patch.object(insights, "OUTPUT_PATH", str(output)),
+                patch.object(insights.time, "sleep"),
+                patch.object(sys, "argv", ["fetch_lfx_insights_health.py"]),
+                patch.object(insights, "fetch_one", return_value=good) as fetch,
+            ):
+                insights.main()
+                original = output.read_text(encoding="utf-8")
+                insights.main()
+                self.assertEqual(output.read_text(encoding="utf-8"), original)
+                self.assertNotIn("overall_score", original)
+                self.assertNotIn("generated_at", original)
+                fetch.return_value = {"name": "Example", "error": "fetch_failed"}
+                with self.assertRaises(SystemExit):
+                    insights.main()
+                self.assertEqual(output.read_text(encoding="utf-8"), original)
+
+    def test_badge_fallback_does_not_hide_page_failure(self):
+        with (
+            patch.object(insights.time, "sleep"),
+            patch.object(insights, "fetch_project_page_html_with_status", return_value=(None, 503)),
+            patch.object(insights, "tier_from_badge_head", return_value=("Healthy", 302)),
+        ):
+            self.assertEqual(insights.fetch_one("Example", "example")["error"], "fetch_failed")
+
+    def test_http_timeout_is_a_fetch_failure(self):
+        with patch.object(insights.time, "sleep"):
+            for page_status, badge_status, tier in ((408, 404, None), (408, 302, "Healthy"), (404, 408, None)):
+                with self.subTest(page_status=page_status, badge_status=badge_status):
+                    with (
+                        patch.object(insights, "fetch_project_page_html_with_status", return_value=(None, page_status)),
+                        patch.object(insights, "tier_from_badge_head", return_value=(tier, badge_status)),
+                        patch.object(insights, "search_insights_slug_by_name", return_value=None),
+                    ):
+                        self.assertEqual(insights.fetch_one("Example", "example")["error"], "fetch_failed")
+
+    def test_missing_project_is_not_a_transient_failure(self):
+        with (
+            patch.object(insights.time, "sleep"),
+            patch.object(insights, "fetch_project_page_html_with_status", return_value=(None, 404)),
+            patch.object(insights, "tier_from_badge_head", return_value=(None, 404)),
+            patch.object(insights, "search_insights_slug_by_name", return_value=None),
+        ):
+            self.assertEqual(insights.fetch_one("Example", "example")["error"], "not_found")
 
 
 class MaintainerStatusTests(unittest.TestCase):
@@ -66,12 +161,13 @@ class MaintainerStatusTests(unittest.TestCase):
                 patch.object(audit, "build_clomonitor_status_map", return_value=statuses),
                 patch.object(audit, "build_devstats_status_map", return_value=statuses),
                 patch.object(audit, "build_artwork_status_map", return_value=statuses),
-                patch.object(audit, "load_lfx_health_map", return_value=({}, None)),
+                patch.object(audit, "load_lfx_health_map", side_effect=AssertionError("status audit read health snapshot")),
                 patch.object(audit, "collect_pcc_expected_statuses", return_value=rows),
             ):
                 audit.main()
             status_report = (root / "status.md").read_text(encoding="utf-8")
             full_report = (root / "all.md").read_text(encoding="utf-8")
+            self.assertFalse((root / "health.md").exists())
             anomalies = full_report.split("## Graduated")[0]
             for report in (status_report, anomalies):
                 self.assertIn("project-maintainers-.project.csv", report)

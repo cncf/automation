@@ -1,6 +1,6 @@
 # Project Status Audit
 
-This utility generates a canonical list of CNCF project statuses from the LFX PCC API and audits that source of truth against CNCF Landscape, CLOMonitor, the Foundation maintainers CSV, DevStats, and Artwork, plus optional [LFX Insights](https://insights.linuxfoundation.org/) health metrics. Results are published as unified human-readable tables.
+This utility generates a canonical list of CNCF project statuses from the LFX PCC API and audits that source of truth against CNCF Landscape, CLOMonitor, the Foundation maintainers CSV, DevStats, and Artwork. A separate workflow reports [LFX Insights](https://insights.linuxfoundation.org/) health tiers.
 
 ## What it does
 
@@ -10,7 +10,8 @@ This utility generates a canonical list of CNCF project statuses from the LFX PC
   - `archived_projects` (anything not Active or Forming)
 - Downloads a reproducible snapshot of public sources into `datasources/`:
   - `landscape.yml`, `clomonitor.yaml`, `project-maintainers-.project.csv`, `devstats.html`, `artwork.md`
-- Optionally uses **`datasources/lfx_insights_health.yaml`** when present (from the weekly Insights workflow): **Insights Health** (tier label, e.g. Excellent, or **Archived** when LFX Insights shows the project archived) and **Health Score** (numeric when applicable). Missing file or per-project gaps show “-”; these columns are **informational only** and **never** affect anomaly detection.
+- The Insights workflow produces `datasources/lfx_insights_health.yaml` and `audit/project_health.md` together, using the committed PCC project list. Health tiers are word-only; partial tiers retain a `Partial` label.
+- The health report flags Graduated, Incubating, and Sandbox projects with Concerning, Critical, missing, unavailable, or unrecognized tiers as anomalies. Archived, forming, and prospect projects remain in their sections but are not flagged as health anomalies.
 - Audits and writes:
   - `audit/status_audit.md` — anomalies only; sorted Graduated → Incubating → Sandbox → Forming → Archived, A–Z within each
   - `audit/all_statuses.md` — all projects; anomalies section first, then the same status sections
@@ -23,18 +24,20 @@ This utility generates a canonical list of CNCF project statuses from the LFX PC
 | Path | Role |
 |------|------|
 | `scripts/fetch_pcc_projects.py` | Calls LFX PCC API; writes `pcc_projects.yaml` (requires `LFX_TOKEN`) |
-| `scripts/fetch_lfx_insights_health.py` | Builds `lfx_insights_health.yaml` from Insights project pages + badge (no token; archived status from page) |
-| `scripts/audit_landscape_status.py` | Compares sources and writes `audit/*.md` |
+| `scripts/fetch_lfx_insights_health.py` | Builds a word-only `lfx_insights_health.yaml` from Insights project pages + badge (no token; archived status from page) |
+| `scripts/generate_project_health.py` | Builds `audit/project_health.md` from the PCC list and health snapshot |
+| `scripts/audit_landscape_status.py` | Compares lifecycle sources and writes the status audit reports |
 | `scripts/landscape_source_diff.py` | Compare `landscape.yml` to `pcc_projects.yaml` + `clomonitor.yaml`; flags landscape drift and PCC↔CLOMonitor disagreements → `audit/landscape_data_integrity_audit/landscape_source_diff.{md,json}` |
 | `scripts/repo_url_landscape_healthcheck.py` | Build both PCC-focused and CLOMonitor-focused repo URL anomalies from `landscape_source_diff.json` (`repo_url` findings) using `curl` checks, GitHub org-match alignment, and final destination comparison → `audit/landscape_data_integrity_audit/repo_url_pcc_landscape_anomalies.md`, `audit/landscape_data_integrity_audit/repo_url_landscape_clomonitor_anomalies.md` |
 | `.github/workflows/sync-pcc-and-audit-statuses.yml` | Manual workflow: PCC + snapshots + audit → PR |
 | `.github/workflows/landscape-data-content-auditor.yml` | Manual workflow: runs both landscape audit scripts; opens a PR only if `audit/landscape_data_integrity_audit/*.{md,json}` change (no `LFX_TOKEN`) |
-| `.github/workflows/sync-lfx-insights-health.yml` | Weekly (Sunday UTC) + manual: refresh `lfx_insights_health.yaml` → PR |
+| `.github/workflows/sync-lfx-insights-health.yml` | Weekly (Sunday UTC) + manual: refresh the Insights snapshot and health report → PR |
 | `datasources/pcc_projects.yaml` | Generated PCC data |
-| `datasources/lfx_insights_health.yaml` | Generated **Insights Health** tier and **Health Score** (optional until first weekly run merges) |
+| `datasources/lfx_insights_health.yaml` | Generated Insights health tiers |
 | `datasources/` | Other source snapshots |
 | `audit/status_audit.md` | Generated anomalies table |
 | `audit/all_statuses.md` | Generated full table |
+| `audit/project_health.md` | Generated health tiers and anomalies |
 | `audit/landscape_data_integrity_audit/landscape_source_diff.{md,json}` | Generated landscape vs PCC / CLOMonitor diff |
 | `audit/landscape_data_integrity_audit/repo_url_pcc_landscape_anomalies.md` | Generated PCC-focused repo URL anomalies from `landscape_source_diff.json` |
 | `audit/landscape_data_integrity_audit/repo_url_landscape_clomonitor_anomalies.md` | Generated CLOMonitor-focused repo URL anomalies from `landscape_source_diff.json` |
@@ -58,11 +61,12 @@ This utility generates a canonical list of CNCF project statuses from the LFX PC
 3. **Actions → “Sync PCC and Audit CNCF Project Statuses” → Run workflow**
 4. Review the PR: `pcc_projects.yaml`, `datasources/**`, `audit/status_audit.md`, `audit/all_statuses.md`
 
-### LFX Insights health snapshot (no `LFX_TOKEN`)
+### LFX Insights health snapshot and report (no `LFX_TOKEN`)
 
 1. **Actions → “Sync LFX Insights health scores” → Run workflow** (or wait for the weekly Sunday schedule).
-2. Merge the PR that updates `datasources/lfx_insights_health.yaml`.
-3. Run the PCC audit workflow again (or merge a branch that already includes the health file) so the **Insights Health** and **Health Score** columns populate.
+2. Review and merge the PR that updates `datasources/lfx_insights_health.yaml` and `audit/project_health.md` together.
+
+This workflow uses the committed PCC snapshot. Run and merge the PCC sync first to refresh the project list. Transient Insights request failures stop publication instead of replacing the snapshot with missing results.
 
 ### Landscape data content auditor (no `LFX_TOKEN`)
 
@@ -82,12 +86,12 @@ cd utilities/audit_project_lifecycle_across_tools
 python scripts/fetch_pcc_projects.py
 ```
 
-**LFX Insights health snapshot** (writes `datasources/lfx_insights_health.yaml`; requires `pcc_projects.yaml`):
+**LFX Insights health snapshot and report** (requires `pcc_projects.yaml`):
 
 ```bash
 cd utilities/audit_project_lifecycle_across_tools
 python scripts/fetch_lfx_insights_health.py
-# Optional: python scripts/fetch_lfx_insights_health.py --max-projects 10
+python scripts/generate_project_health.py
 ```
 
 **Landscape vs PCC / CLOMonitor diff** (requires `landscape.yml`, `pcc_projects.yaml`, `clomonitor.yaml` under `datasources/`):
@@ -120,7 +124,7 @@ Outputs: `audit/status_audit.md`, `audit/all_statuses.md`, and any missing `data
 ## Notes and assumptions
 
 - PCC is the source of truth for **lifecycle** labels; external sources are compared to PCC categories (Graduated, Incubating, Sandbox, Archived, Forming, Prospect as applicable). The generated Foundation maintainers CSV also derives lifecycle data from PCC, so this comparison detects publication drift rather than providing an independent assessment.
-- **Insights Health** / **Health Score** are informational (not compared to PCC lifecycle).
+- Health tiers are not compared to PCC lifecycle statuses. Missing and below-Fair tiers are reported as health anomalies for active projects.
 - TAGs are excluded from the PCC categories section in `pcc_projects.yaml`.
 - PCC entries with `status: Formation - Disengaged` are excluded from audit outputs.
 - PCC entries with `status: Formation - Engaged` are treated as **Forming** in the audit.
