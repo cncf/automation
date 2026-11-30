@@ -1,6 +1,6 @@
 # Project Status Audit
 
-This utility generates a canonical list of CNCF project statuses from the LFX PCC API and audits that source of truth against multiple public datasets (CNCF Landscape, CLOMonitor, DevStats, Artwork) plus optional [LFX Insights](https://insights.linuxfoundation.org/) health metrics. Results are published as unified human-readable tables.
+This utility generates a canonical list of CNCF project statuses from the LFX PCC API and audits that source of truth against CNCF Landscape, CLOMonitor, the Foundation maintainers CSV, DevStats, and Artwork, plus optional [LFX Insights](https://insights.linuxfoundation.org/) health metrics. Results are published as unified human-readable tables.
 
 ## What it does
 
@@ -9,13 +9,13 @@ This utility generates a canonical list of CNCF project statuses from the LFX PC
   - `forming_projects` (status: “Formation - Exploratory”)
   - `archived_projects` (anything not Active or Forming)
 - Downloads a reproducible snapshot of public sources into `datasources/`:
-  - `landscape.yml`, `clomonitor.yaml`, `devstats.html`, `artwork.md`
+  - `landscape.yml`, `clomonitor.yaml`, `project-maintainers-.project.csv`, `devstats.html`, `artwork.md`
 - Optionally uses **`datasources/lfx_insights_health.yaml`** when present (from the weekly Insights workflow): **Insights Health** (tier label, e.g. Excellent, or **Archived** when LFX Insights shows the project archived) and **Health Score** (numeric when applicable). Missing file or per-project gaps show “-”; these columns are **informational only** and **never** affect anomaly detection.
 - Audits and writes:
   - `audit/status_audit.md` — anomalies only; sorted Graduated → Incubating → Sandbox → Forming → Archived, A–Z within each
   - `audit/all_statuses.md` — all projects; anomalies section first, then the same status sections
 - Missing values are rendered as “-”. A project is included in **Anomalies** if:
-  - Any **lifecycle** source is missing (“-” for Landscape, empty for CLOMonitor / DevStats / Artwork), OR
+  - Any **lifecycle** source is missing (“-” for Landscape, empty for CLOMonitor / Maintainers / DevStats / Artwork), OR
   - Any of those sources reports a status different from PCC.
 
 ## Files
@@ -44,6 +44,7 @@ This utility generates a canonical list of CNCF project statuses from the LFX PC
 - **PCC:** LFX `project-service` API (see `fetch_pcc_projects.py`)
 - **Landscape:** `https://raw.githubusercontent.com/cncf/landscape/master/landscape.yml`
 - **CLOMonitor:** `https://raw.githubusercontent.com/cncf/clomonitor/main/data/cncf.yaml`
+- **Maintainers:** `https://raw.githubusercontent.com/cncf/foundation/main/project-maintainers-.project.csv`
 - **DevStats:** `https://devstats.cncf.io/`
 - **Artwork README:** `https://raw.githubusercontent.com/cncf/artwork/main/README.md`
 - **LFX Insights:** Project overview HTML ([insights.linuxfoundation.org](https://insights.linuxfoundation.org/)) plus the public badge; slug candidates follow PCC **name** then **`slug`** when they differ (see Notes).
@@ -52,7 +53,7 @@ This utility generates a canonical list of CNCF project statuses from the LFX PC
 
 ### PCC sync + audit
 
-1. Add repo secret **`LFX_TOKEN`** with a valid LF PCC API token.
+1. Make the organization secrets **`LFX_PROD_CLIENT_ID`** and **`LFX_PROD_CLIENT_SECRET`** available to the repository. The workflow exchanges them for a short-lived production V1 token.
 2. Ensure Actions can write contents and open PRs with `GITHUB_TOKEN`.
 3. **Actions → “Sync PCC and Audit CNCF Project Statuses” → Run workflow**
 4. Review the PR: `pcc_projects.yaml`, `datasources/**`, `audit/status_audit.md`, `audit/all_statuses.md`
@@ -118,7 +119,7 @@ Outputs: `audit/status_audit.md`, `audit/all_statuses.md`, and any missing `data
 
 ## Notes and assumptions
 
-- PCC is the source of truth for **lifecycle** labels; external sources are compared to PCC categories (Graduated, Incubating, Sandbox, Archived, Forming, Prospect as applicable).
+- PCC is the source of truth for **lifecycle** labels; external sources are compared to PCC categories (Graduated, Incubating, Sandbox, Archived, Forming, Prospect as applicable). The generated Foundation maintainers CSV also derives lifecycle data from PCC, so this comparison detects publication drift rather than providing an independent assessment.
 - **Insights Health** / **Health Score** are informational (not compared to PCC lifecycle).
 - TAGs are excluded from the PCC categories section in `pcc_projects.yaml`.
 - PCC entries with `status: Formation - Disengaged` are excluded from audit outputs.
