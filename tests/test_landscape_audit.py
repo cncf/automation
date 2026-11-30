@@ -116,6 +116,34 @@ class LandscapeAuditTests(unittest.TestCase):
         self.assertIn("**With findings or organization mismatches:** 1", text)
         self.assertIn("**With GitHub organization mismatches:** 1", text)
 
+    def test_anomalies_are_top_and_grouped_by_lifecycle_and_project(self):
+        def project(name, maturity, findings=None):
+            orgs = {
+                "pcc_owner": "example",
+                "pcc_status": "Matchable",
+                "landscape_owner": "example",
+                "clomonitor_owners": ["example"],
+                "landscape_status": "Match",
+                "clomonitor_status": "Match",
+            }
+            return {"name": name, "maturity": maturity, "matched_landscape": True,
+                    "matched_clomonitor": True, "github_orgs": orgs,
+                    "findings": findings or []}
+
+        report = audit.render_markdown({"projects": [
+            project("Zulu", "graduated", [{"field": "repo_url", "message": "Repositories differ."}]),
+            project("Alpha", "graduated", [{"field": "extra.accepted", "message": "Dates differ."}]),
+            project("Beta", "sandbox", [{"field": "project (maturity)", "message": "Lifecycle differs."}]),
+        ]})
+        anomalies_index = report.index("## Anomalies")
+        summary_index = report.index("## Summary")
+        graduated_index = report.index("### Graduated")
+        sandbox_index = report.index("### Sandbox")
+        self.assertLess(anomalies_index, summary_index)
+        self.assertLess(graduated_index, sandbox_index)
+        self.assertLess(report.index("| Alpha |"), report.index("| Zulu |"))
+        self.assertNotIn("## Differences (sorted by field)", report)
+
     def test_pcc_first_report_includes_missing_and_unmarked_projects(self):
         pcc = {"active_projects": [
             {"name": "Alpha", "slug": "alpha", "status": "Active", "category": "Graduated", "repository_url": "https://github.com/alpha/main"},

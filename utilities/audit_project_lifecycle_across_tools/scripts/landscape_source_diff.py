@@ -749,7 +749,7 @@ def render_markdown(data: Dict[str, Any]) -> str:
 
     projects = data["projects"]
     org_mismatches = [p for p in projects if "Mismatch" in (p["github_orgs"]["landscape_status"], p["github_orgs"]["clomonitor_status"])]
-    with_findings = [p for p in projects if p["findings"] or p in org_mismatches]
+    with_findings = [p for p in projects if p["findings"] or p in org_mismatches or not p["matched_landscape"] or not p["matched_clomonitor"]]
     unmatched = [p for p in projects if not p["matched_landscape"] or not p["matched_clomonitor"]]
     landscape_clo_mismatch = [
         f
@@ -757,6 +757,50 @@ def render_markdown(data: Dict[str, Any]) -> str:
         for f in p["findings"]
         if f.get("landscape_clomonitor_agree") is False
     ]
+
+    lifecycle_order = ("graduated", "incubating", "sandbox", "forming", "archived", "prospect", "other")
+    lines.append("## Anomalies")
+    lines.append("")
+    if not with_findings:
+        lines.append("_No anomalies found._")
+        lines.append("")
+    else:
+        by_lifecycle: Dict[str, List[Dict[str, Any]]] = {}
+        for project in with_findings:
+            maturity = str(project.get("maturity") or "other").strip().lower()
+            if maturity not in lifecycle_order:
+                maturity = "other"
+            by_lifecycle.setdefault(maturity, []).append(project)
+
+        for maturity in lifecycle_order:
+            projects_for_maturity = sorted(by_lifecycle.get(maturity, []), key=lambda row: str(row["name"]).lower())
+            if not projects_for_maturity:
+                continue
+            lines.append(f"### {maturity.capitalize()}")
+            lines.append("")
+            lines.append("| Project | Findings |")
+            lines.append("|---|---|")
+            for project in projects_for_maturity:
+                details: List[str] = []
+                for finding in project["findings"]:
+                    field_name = fmt_val(finding.get("field", ""))
+                    message = fmt_val(finding.get("message", ""))
+                    details.append(f"**{field_name}:** {message}" if field_name != "—" else message)
+
+                orgs = project["github_orgs"]
+                if "Mismatch" in (orgs["landscape_status"], orgs["clomonitor_status"]):
+                    details.append(
+                        f"**GitHub organization:** PCC `{fmt_val(orgs['pcc_owner'])}`, "
+                        f"Landscape `{fmt_val(orgs['landscape_owner'])}`, "
+                        f"CLOMonitor `{', '.join(orgs['clomonitor_owners']) or '—'}`"
+                    )
+                if not project["matched_landscape"]:
+                    details.append("**Match:** missing Landscape project")
+                if not project["matched_clomonitor"]:
+                    details.append("**Match:** missing CLOMonitor project")
+
+                lines.append(f"| {fmt_val(project['name'])} | {'<br>'.join(details) if details else '—'} |")
+            lines.append("")
 
     lines.append("## Summary")
     lines.append("")
@@ -783,45 +827,6 @@ def render_markdown(data: Dict[str, Any]) -> str:
             f"| {fmt_val(project['name'])} | {fmt_val(project['maturity'])} | {fmt_val(pcc_owner)} | "
             f"{fmt_val(orgs['landscape_owner'])} | {fmt_val(orgs['landscape_status'])} | "
             f"{clo_owners} | {fmt_val(orgs['clomonitor_status'])} |"
-        )
-    lines.append("")
-
-    lines.append("## Differences (sorted by field)")
-    lines.append("")
-    lines.append(
-        "Each row is one detected mismatch. Sorted by `Field`, then `Project`."
-    )
-    lines.append("")
-    lines.append(
-        "| Field | Project | Maturity | Landscape | PCC | CLOMonitor | Landscape≈CLO? | Note |"
-    )
-    lines.append(
-        "|---|---|---|---|---|---|---|---|"
-    )
-
-    flat_rows: List[Tuple[str, str, str, Any, Any, Any, Any, str]] = []
-    for p in with_findings:
-        for f in p["findings"]:
-            agree = f.get("landscape_clomonitor_agree")
-            agree_s = "—" if agree is None else ("Yes" if agree else "**No**")
-            flat_rows.append(
-                (
-                    f.get("field", ""),
-                    p["name"],
-                    p["maturity"],
-                    f.get("landscape"),
-                    f.get("pcc"),
-                    f.get("clomonitor"),
-                    agree_s,
-                    f.get("message", ""),
-                )
-            )
-
-    flat_rows.sort(key=lambda r: (str(r[0]).lower(), str(r[1]).lower()))
-    for fld, name, mat, lv, pv, cv, land_clo_s, msg in flat_rows:
-        lines.append(
-            f"| {fmt_val(fld)} | {fmt_val(name)} | {fmt_val(mat)} | "
-            f"{fmt_val(lv)} | {fmt_val(pv)} | {fmt_val(cv)} | {land_clo_s} | {fmt_val(msg)} |"
         )
     lines.append("")
 
