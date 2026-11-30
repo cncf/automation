@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+import csv
+import io
 import os
 import sys
 from typing import Dict, Any, List, Tuple
@@ -19,6 +21,7 @@ except Exception:
 
 RAW_LANDSCAPE_URL = "https://raw.githubusercontent.com/cncf/landscape/master/landscape.yml"
 CLOMONITOR_CNCF_URL = "https://raw.githubusercontent.com/cncf/clomonitor/main/data/cncf.yaml"
+FOUNDATION_MAINTAINERS_CSV_URL = "https://raw.githubusercontent.com/cncf/foundation/main/project-maintainers-.project.csv"
 DEVSTATS_URL = "https://devstats.cncf.io/"
 ARTWORK_README_URL = "https://raw.githubusercontent.com/cncf/artwork/main/README.md"
 REPO_ROOT = os.getcwd()
@@ -29,12 +32,14 @@ PROJECT_HEALTH_OUTPUT_PATH = os.path.join(REPO_ROOT, "audit", "project_health.md
 DATASOURCES_DIR = os.path.join(REPO_ROOT, "datasources")
 LANDSCAPE_SRC_PATH = os.path.join(DATASOURCES_DIR, "landscape.yml")
 CLOMONITOR_SRC_PATH = os.path.join(DATASOURCES_DIR, "clomonitor.yaml")
+MAINTAINERS_SRC_PATH = os.path.join(DATASOURCES_DIR, "project-maintainers-.project.csv")
 DEVSTATS_SRC_PATH = os.path.join(DATASOURCES_DIR, "devstats.html")
 ARTWORK_SRC_PATH = os.path.join(DATASOURCES_DIR, "artwork.md")
 LFX_HEALTH_SRC_PATH = os.path.join(DATASOURCES_DIR, "lfx_insights_health.yaml")
 
 LANDSCAPE_YML_URL = "https://github.com/cncf/landscape/blob/master/landscape.yml"
 CLOMONITOR_YAML_URL = "https://github.com/cncf/clomonitor/blob/main/data/cncf.yaml"
+MAINTAINERS_CSV_URL = "https://github.com/cncf/foundation/blob/main/project-maintainers-.project.csv"
 LFX_HEALTH_REL = "../datasources/lfx_insights_health.yaml"
 PCC_DATASOURCE_REL = "./pcc_projects.yaml"
 
@@ -83,6 +88,22 @@ def download_clomonitor_yaml() -> Any:
     with open(CLOMONITOR_SRC_PATH, "w", encoding="utf-8") as f:
         f.write(text)
     return yaml.safe_load(text)
+
+def download_foundation_maintainers_csv() -> List[Dict[str, str]]:
+    ensure_dirs()
+    if os.path.exists(MAINTAINERS_SRC_PATH):
+        with open(MAINTAINERS_SRC_PATH, "r", encoding="utf-8", newline="") as source:
+            text = source.read()
+    else:
+        response = requests.get(FOUNDATION_MAINTAINERS_CSV_URL, timeout=60)
+        response.raise_for_status()
+        text = response.text
+        with open(MAINTAINERS_SRC_PATH, "w", encoding="utf-8", newline="") as destination:
+            destination.write(text)
+    reader = csv.DictReader(io.StringIO(text))
+    if not reader.fieldnames or not {"Lifecycle", "Project"}.issubset(reader.fieldnames):
+        raise ValueError("Maintainers CSV must contain Lifecycle and Project columns")
+    return list(reader)
 
 def download_devstats_html() -> str:
     """
@@ -447,6 +468,22 @@ def build_clomonitor_status_map(clomonitor_data: Any) -> Dict[str, str]:
     return name_to_status
 
 
+def build_foundation_status_map(entries: List[Dict[str, str]]) -> Dict[str, str]:
+    name_to_status: Dict[str, str] = {}
+    for entry in entries:
+        name = (entry.get("Project") or "").strip()
+        status = normalize_status(entry.get("Lifecycle") or "")
+        if not name or not status:
+            continue
+        aliases = generate_aliases_from_landscape(name, {})
+        if normalize_key(name) == "kubernetes steering":
+            aliases.append("kubernetes")
+        for key in aliases:
+            if key and key not in name_to_status:
+                name_to_status[key] = status
+    return name_to_status
+
+
 def build_devstats_status_map(html: str) -> Dict[str, str]:
     soup = BeautifulSoup(html, "html.parser")
     name_to_status: Dict[str, str] = {}
@@ -566,6 +603,7 @@ def collect_pcc_expected_statuses(pcc_data: Dict[str, Any]) -> List[Tuple[str, s
 
 def write_audit_markdown(
     combined_rows: List[Tuple[str, str, str, str, str, str, str, str, str, str]],
+    maintainer_statuses: Dict[Tuple[str, str], str],
 ) -> None:
     lines: List[str] = []
     lines.append(f"# CNCF Project Status Audit")
@@ -590,6 +628,7 @@ def write_audit_markdown(
                 fmt(pcc_status),
                 fmt(landscape_status),
                 fmt(cm_status),
+                fmt(maintainer_statuses.get((name, pcc_slug), "")),
                 fmt(d_status),
                 fmt(a_status),
             ])
@@ -601,6 +640,7 @@ def write_audit_markdown(
                 f"[PCC Status]({PCC_DATASOURCE_REL})",
                 f"[Landscape Status]({LANDSCAPE_YML_URL})",
                 f"[CLOMonitor]({CLOMONITOR_YAML_URL})",
+                f"[Maintainers]({MAINTAINERS_CSV_URL})",
                 f"[DevStats]({DEVSTATS_URL})",
                 f"[Artwork]({ARTWORK_README_URL})",
             ],
@@ -613,6 +653,7 @@ def write_audit_markdown(
 
 def write_full_status_markdown(
     all_rows: List[Tuple[str, str, str, str, str, str, str, str, str, str]],
+    maintainer_statuses: Dict[Tuple[str, str], str],
 ) -> None:
     """
     Write a full report with anomalies first, then all projects grouped by PCC category
@@ -623,10 +664,12 @@ def write_full_status_markdown(
     anomalies: List[Tuple[str, str, str, str, str, str, str, str, str, str]] = []
     for name, pcc_slug, l_slug, pcc_status, l_status, cm_status, d_status, a_status, lfx_tier, lfx_score in all_rows:
         norm_pcc = normalize_status(pcc_status)
-        missing_any = (l_status == "-") or (not cm_status) or (not d_status) or (not a_status)
+        maintainer_status = maintainer_statuses.get((name, pcc_slug), "")
+        missing_any = (l_status == "-") or (not cm_status) or (not maintainer_status) or (not d_status) or (not a_status)
         differs_any = any([
             (l_status and l_status != norm_pcc and l_status != "-"),
             (cm_status and normalize_status(cm_status) != norm_pcc),
+            (maintainer_status and maintainer_status != norm_pcc),
             (d_status and normalize_status(d_status) != norm_pcc),
             (a_status and normalize_status(a_status) != norm_pcc),
         ])
@@ -652,6 +695,7 @@ def write_full_status_markdown(
                 fmt(pcc_status),
                 fmt(landscape_status),
                 fmt(cm_status),
+                fmt(maintainer_statuses.get((name, pcc_slug), "")),
                 fmt(d_status),
                 fmt(a_status),
             ])
@@ -663,6 +707,7 @@ def write_full_status_markdown(
                 f"[PCC]({PCC_DATASOURCE_REL})",
                 f"[Landscape]({LANDSCAPE_YML_URL})",
                 f"[CLOMonitor]({CLOMONITOR_YAML_URL})",
+                f"[Maintainers]({MAINTAINERS_CSV_URL})",
                 f"[DevStats]({DEVSTATS_URL})",
                 f"[Artwork]({ARTWORK_README_URL})",
             ],
@@ -786,11 +831,13 @@ def main() -> None:
     pcc = load_pcc_yaml()
     landscape = download_landscape_yaml()
     clomonitor = download_clomonitor_yaml()
+    maintainers = download_foundation_maintainers_csv()
     devstats_html = download_devstats_html()
     artwork_readme = download_artwork_readme()
     landscape_map = build_landscape_status_map(landscape)
     landscape_slug_map = build_landscape_slug_map(landscape)
     clomonitor_map = build_clomonitor_status_map(clomonitor)
+    maintainers_map = build_foundation_status_map(maintainers)
     devstats_map = build_devstats_status_map(devstats_html)
     artwork_map = build_artwork_status_map(artwork_readme)
     lfx_map, _ = load_lfx_health_map()
@@ -798,6 +845,7 @@ def main() -> None:
 
     combined_rows: List[Tuple[str, str, str, str, str, str, str, str, str, str]] = []
     all_rows: List[Tuple[str, str, str, str, str, str, str, str, str, str]] = []
+    maintainer_statuses: Dict[Tuple[str, str], str] = {}
     for name, pcc_slug, pcc_status in expected:
         norm_pcc = normalize_status(pcc_status)
         # Build multiple query keys for Landscape lookup
@@ -838,11 +886,14 @@ def main() -> None:
                 break
         # Use the same robust key set for other sources
         cm_status_raw = ""
+        m_status_raw = ""
         d_status_raw = ""
         a_status_raw = ""
         for k in query_keys:
             if not cm_status_raw and k in clomonitor_map:
                 cm_status_raw = clomonitor_map[k]
+            if not m_status_raw and k in maintainers_map:
+                m_status_raw = maintainers_map[k]
             if not d_status_raw and k in devstats_map:
                 d_status_raw = devstats_map[k]
             if not a_status_raw and k in artwork_map:
@@ -852,6 +903,8 @@ def main() -> None:
         l_slug = (l_slug_raw or "").strip()
         # For other sources, keep empty when missing
         cm_status = normalize_status(cm_status_raw) if cm_status_raw else ""
+        m_status = normalize_status(m_status_raw) if m_status_raw else ""
+        maintainer_statuses[(name, pcc_slug)] = m_status
         d_status = normalize_status(d_status_raw) if d_status_raw else ""
         a_status = normalize_status(a_status_raw) if a_status_raw else ""
 
@@ -878,15 +931,16 @@ def main() -> None:
         landscape_slug_norm = normalize_slug(slug_disp)
         landscape_slug_mismatch = bool(pcc_slug_norm) and bool(landscape_slug_norm) and (pcc_slug_norm != landscape_slug_norm)
         clomonitor_mismatch = bool(cm_status) and (cm_status != norm_pcc)
+        maintainer_mismatch = bool(m_status) and (m_status != norm_pcc)
         devstats_mismatch = bool(d_status) and (d_status != norm_pcc)
         artwork_mismatch = bool(a_status) and (a_status != norm_pcc)
-        any_missing = (l_status == "-") or (not cm_status) or (not d_status) or (not a_status)
+        any_missing = (l_status == "-") or (not cm_status) or (not m_status) or (not d_status) or (not a_status)
 
-        if any_missing or landscape_mismatch or landscape_slug_missing or landscape_slug_mismatch or clomonitor_mismatch or devstats_mismatch or artwork_mismatch:
+        if any_missing or landscape_mismatch or landscape_slug_missing or landscape_slug_mismatch or clomonitor_mismatch or maintainer_mismatch or devstats_mismatch or artwork_mismatch:
             combined_rows.append((name, pcc_slug, slug_disp, norm_pcc, l_status, cm_status, d_status, a_status, lfx_tier, lfx_score))
 
-    write_audit_markdown(combined_rows)
-    write_full_status_markdown(all_rows)
+    write_audit_markdown(combined_rows, maintainer_statuses)
+    write_full_status_markdown(all_rows, maintainer_statuses)
     write_project_health_markdown(all_rows)
     print(f"Wrote audit with {len(combined_rows)} mismatches to {AUDIT_OUTPUT_PATH}")
 

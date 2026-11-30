@@ -26,9 +26,25 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r utilities/audit_project_lifecycle_across_tools/requirements.txt
 
-      - name: Generate pcc_projects.yaml
+      - name: Mint LFX V1 token
         env:
-          LFX_TOKEN: ${{ secrets.LFX_TOKEN }}
+          LFX_CLIENT_ID: ${{ secrets.LFX_PROD_CLIENT_ID }}
+          LFX_CLIENT_SECRET: ${{ secrets.LFX_PROD_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          test -n "$LFX_CLIENT_ID" && test -n "$LFX_CLIENT_SECRET"
+          response="$(jq -n --arg id "$LFX_CLIENT_ID" --arg secret "$LFX_CLIENT_SECRET" \
+            '{grant_type: "client_credentials", client_id: $id, client_secret: $secret,
+              audience: "https://api-gw.platform.linuxfoundation.org/"}' \
+            | curl --fail --silent --show-error --request POST \
+                --header 'content-type: application/json' --data-binary @- \
+                https://linuxfoundation.auth0.com/oauth/token)"
+          token="$(jq -er '.access_token | strings | select(length > 0)' <<< "$response")"
+          jq -e '(.token_type | ascii_downcase) == "bearer"' <<< "$response" > /dev/null
+          echo "::add-mask::$token"
+          echo "LFX_TOKEN=$token" >> "$GITHUB_ENV"
+
+      - name: Generate pcc_projects.yaml
         run: |
           python scripts/fetch_pcc_projects.py
         working-directory: ./utilities/audit_project_lifecycle_across_tools
@@ -39,6 +55,7 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/cncf/clomonitor/main/data/cncf.yaml -o datasources/clomonitor.yaml
           curl -fsSL https://devstats.cncf.io/ -o datasources/devstats.html
           curl -fsSL https://raw.githubusercontent.com/cncf/artwork/main/README.md -o datasources/artwork.md
+          curl -fsSL https://raw.githubusercontent.com/cncf/foundation/main/project-maintainers-.project.csv -o datasources/project-maintainers-.project.csv
         working-directory: ./utilities/audit_project_lifecycle_across_tools
       - name: Generate status audit
         run: |
