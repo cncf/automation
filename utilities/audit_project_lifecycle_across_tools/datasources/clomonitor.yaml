@@ -1496,7 +1496,7 @@
   logo_url: https://raw.githubusercontent.com/cncf/artwork/master/projects/kubevirt/icon/color/kubevirt-icon-color.svg
   devstats_url: https://kubevirt.devstats.cncf.io/
   accepted_at: "2019-09-06"
-  maturity: incubating
+  maturity: graduated
   repositories:
     - name: kubevirt
       url: https://github.com/kubevirt/kubevirt
@@ -1697,7 +1697,7 @@
   logo_url: https://raw.githubusercontent.com/cncf/artwork/master/projects/nats/icon/color/nats-icon-color.svg
   devstats_url: https://nats.devstats.cncf.io/
   accepted_at: "2018-03-15"
-  maturity: incubating
+  maturity: graduated
   repositories:
     - name: nats-server
       url: https://github.com/nats-io/nats-server
@@ -1772,7 +1772,7 @@
   logo_url: https://raw.githubusercontent.com/cncf/artwork/master/projects/open-cluster-management/icon/color/ocm-icon-color.png
   devstats_url: https://openclustermanagement.devstats.cncf.io/
   accepted_at: "2021-11-09"
-  maturity: sandbox
+  maturity: incubating
   repositories:
     - name: clusteradm
       url: https://github.com/open-cluster-management-io/clusteradm
@@ -2281,8 +2281,8 @@
   description: Standards-based DSL and open-source dev tools and runtimes are at the heart of the Open Workflow Specification project
   category: app definition
   home_url: https://open-workflow-specification.org
-  logo_url: https://raw.githubusercontent.com/cncf/artwork/master/projects/serverlessworkflow/icon/color/serverlessworkflow-icon-color.svg
-  devstats_url: https://openworkflow.devstats.cncf.io/
+  logo_url: https://raw.githubusercontent.com/cncf/artwork/main/projects/open-workflow-specification/icon/color/open-workflow-specification-icon-color.svg
+  devstats_url: https://serverlessworkflow.devstats.cncf.io/
   accepted_at: "2020-07-14"
   maturity: sandbox
   repositories:
@@ -3011,10 +3011,6 @@
       url: https://github.com/projectcapsule/website
       check_sets:
         - docs
-    - name: capsule-community
-      url: https://github.com/projectcapsule/capsule-community
-      check_sets:
-        - community
 - name: zot
   display_name: Zot
   description: Zot is an OCI-native container registry for distributing container images and OCI artifacts
@@ -3157,7 +3153,7 @@
         - clomonitor
 - name: kepler
   display_name: Kepler
-  description: Kepler (Kubernetes-based Efficient Power Level Exporter) uses eBPF to probe energy related system stats and exports as Prometheus metrics
+  description: Kepler (Kubernetes-based Efficient Power Level Exporter) is a Prometheus exporter that measures energy consumption at the Kubernetes, Pod and Node level. It reads hardware sensors, attributes power to containers, and gives per-workload visibility into where energy goes. Let's make every watt matter.
   category: observability
   logo_url: https://raw.githubusercontent.com/cncf/artwork/master/projects/kepler/icon/color/kepler-icon-color.svg
   logo_dark_url: https://raw.githubusercontent.com/cncf/artwork/master/projects/kepler/icon/white/kepler-icon-white.svg
@@ -3168,36 +3164,19 @@
     - name: kepler
       url: https://github.com/sustainable-computing-io/kepler
       check_sets:
-        - community
         - code
-    - name: kepler-model-server
-      url: https://github.com/sustainable-computing-io/kepler-model-server
-      check_sets:
-        - code-lite
     - name: kepler-operator
       url: https://github.com/sustainable-computing-io/kepler-operator
-      check_sets:
-        - code-lite
-    - name: kepler-helm-chart
-      url: https://github.com/sustainable-computing-io/kepler-helm-chart
-      check_sets:
-        - code-lite
-    - name: kepler-model-db
-      url: https://github.com/sustainable-computing-io/kepler-model-db
-      check_sets:
-        - code-lite
-    - name: kepler-action
-      url: https://github.com/sustainable-computing-io/kepler-action
-      check_sets:
-        - code-lite
-    - name: kepler-estimator
-      url: https://github.com/sustainable-computing-io/kepler-estimator
       check_sets:
         - code-lite
     - name: kepler-doc
       url: https://github.com/sustainable-computing-io/kepler-doc
       check_sets:
         - docs
+    - name: community
+      url: https://github.com/sustainable-computing-io/community
+      check_sets:
+        - community
 - name: pipecd
   display_name: PipeCD
   description: GitOps style continuous delivery platform that provides consistent deployment and operations experience for any applications
@@ -3550,7 +3529,7 @@
 - name: kueue
   display_name: kueue
   description: Kubernetes-native Job Queueing.
-  category: runtime
+  category: orchestration
   logo_url: https://raw.githubusercontent.com/cncf/artwork/main/projects/kubernetes/sub-projects/kueue/icon/color/kueue-icon-color.svg
   logo_dark_url: https://raw.githubusercontent.com/cncf/artwork/main/projects/kubernetes/sub-projects/kueue/icon/white/kueue-icon-white.svg
   repositories:
@@ -4623,7 +4602,7 @@
   logo_dark_url: https://raw.githubusercontent.com/cncf/artwork/refs/heads/main/projects/cloudnativepg/icon/white/cloudnativepg-icon-white.svg
   devstats_url: https://cloudnativepg.devstats.cncf.io
   accepted_at: "2025-01-21"
-  maturity: sandbox
+  maturity: incubating
   repositories:
     - name: cloudnative-pg
       url: https://github.com/cloudnative-pg/cloudnative-pg
@@ -4933,7 +4912,8 @@
   display_name: Cedar Policy
   description: Cedar is a language for defining permissions as policies, and a specification for evaluating those policies. Use Cedar to define who is authorized to do what within your application
   category: provisioning
-  logo_url: https://raw.githubusercontent.com/cedar-policy/cedar/main/logo.svg
+  logo_url: https://raw.githubusercontent.com/cncf/artwork/main/projects/cedar/icon/color/cedar-icon-color.svg
+  logo_dark_url: https://raw.githubusercontent.com/cncf/artwork/main/projects/cedar/icon/white/cedar-icon-white.svg
   devstats_url: https://cedarpolicy.devstats.cncf.io/
   accepted_at: "2025-10-08"
   maturity: sandbox
@@ -5041,7 +5021,8 @@
   description: Dedicated game server hosting and scaling for multiplayer games on Kubernetes
   category: orchestration
   home_url: https://agones.dev
-  logo_url: https://github.com/agones-dev/agones/blob/main/docs/agones.png?raw=true
+  logo_url: https://raw.githubusercontent.com/cncf/artwork/main/projects/agones/icon/color/agones-icon-color.svg
+  logo_dark_url: https://raw.githubusercontent.com/cncf/artwork/main/projects/agones/icon/white/agones-icon-white.svg
   devstats_url: https://agones.devstats.cncf.io/
   accepted_at: "2025-12-21"
   maturity: sandbox
@@ -5116,6 +5097,8 @@
   description: Open-source platform for running, managing, and scaling data workloads on Kubernetes
   category: app definition
   home_url: https://openeverest.io
+  logo_url: https://raw.githubusercontent.com/cncf/artwork/main/projects/openeverest/icon/dark/openeverest-icon-dark.svg
+  logo_dark_url: https://raw.githubusercontent.com/cncf/artwork/main/projects/openeverest/icon/light/openeverest-icon-light.svg
   devstats_url: https://openeverest.devstats.cncf.io/
   accepted_at: "2026-03-15"
   maturity: sandbox
@@ -5240,7 +5223,7 @@
 - name: kbind
   display_name: kbind
   description: An open source project that aims to provide better support for service providers and consumers that reside in distinct Kubernetes clusters
-  category: orchestration
+  category: provisioning
   home_url: https://kube-bind.io
   logo_url: https://raw.githubusercontent.com/cncf/artwork/main/projects/kbind/icon/color/kbind-icon-color.svg
   devstats_url: https://kbind.devstats.cncf.io/
@@ -5271,3 +5254,231 @@
       url: https://github.com/CurvineIO/curvine-doc
       check_sets:
         - docs
+- name: sdc
+  display_name: SDC
+  description: Schema Driven Configuration exposes any schema based configuration as Kubernetes resources
+  category: provisioning
+  home_url: https://docs.sdcio.dev/
+  logo_url: https://raw.githubusercontent.com/cncf/artwork/main/projects/schema-driven-configuration/icon/color/schema-driven-configuration-icon-color.svg
+  logo_dark_url: https://raw.githubusercontent.com/cncf/artwork/main/projects/schema-driven-configuration/icon/white/schema-driven-configuration-icon-white.svg
+  devstats_url: https://sdc.devstats.cncf.io/
+  accepted_at: "2026-03-12"
+  maturity: sandbox
+  repositories:
+    - name: config-server
+      url: https://github.com/sdcio/config-server
+      check_sets:
+        - community
+        - code
+    - name: data-server
+      url: https://github.com/sdcio/data-server
+      check_sets:
+        - code-lite
+    - name: schema-server
+      url: https://github.com/sdcio/schema-server
+      check_sets:
+        - code-lite
+    - name: docs
+      url: https://github.com/sdcio/docs
+      check_sets:
+        - docs
+- name: openshell
+  display_name: OpenShell
+  description: Secure, policy-enforced sandboxed runtimes for autonomous AI agents
+  category: orchestration
+  home_url: https://docs.nvidia.com/openshell/latest/
+  logo_url: https://raw.githubusercontent.com/cncf/landscape/master/hosted_logos/openshell.svg
+  devstats_url: https://openshell.devstats.cncf.io/
+  accepted_at: "2026-09-26"
+  maturity: sandbox
+  repositories:
+    - name: openshell
+      url: https://github.com/NVIDIA/OpenShell
+      check_sets:
+        - community
+        - code
+- name: k2s
+  display_name: K2s
+  description: Lightweight Kubernetes distribution for running mixed Windows and Linux workloads
+  category: platform
+  home_url: https://siemens-healthineers.github.io/K2s/
+  logo_url: https://raw.githubusercontent.com/Siemens-Healthineers/K2s/main/docs/assets/logo.png
+  devstats_url: https://k2s.devstats.cncf.io/
+  accepted_at: "2026-09-28"
+  maturity: sandbox
+  repositories:
+    - name: k2s
+      url: https://github.com/Siemens-Healthineers/K2s
+      check_sets:
+        - community
+        - code
+- name: kuberay
+  display_name: KubeRay
+  description: A toolkit and Kubernetes operator to deploy, manage and autoscale Ray applications on Kubernetes
+  category: orchestration
+  home_url: https://github.com/ray-project/kuberay
+  logo_url: https://raw.githubusercontent.com/cncf/artwork/main/projects/kuberay/icon/color/kuberay-icon-color.svg
+  logo_dark_url: https://raw.githubusercontent.com/cncf/artwork/main/projects/kuberay/icon/white/kuberay-icon-white.svg
+  devstats_url: https://kuberay.devstats.cncf.io/
+  accepted_at: "2026-09-28"
+  maturity: sandbox
+  repositories:
+    - name: kuberay
+      url: https://github.com/kuberay-project/kuberay
+      check_sets:
+        - community
+        - code
+- name: airunway
+  display_name: AI Runway
+  description: Kubernetes-native platform for deploying and managing AI inference across multiple providers
+  category: inference
+  home_url: https://ai-runway.github.io/airunway/
+  logo_url: https://raw.githubusercontent.com/ai-runway/airunway/main/docs/logo.png
+  devstats_url: https://airunway.devstats.cncf.io/
+  accepted_at: "2026-09-28"
+  maturity: sandbox
+  repositories:
+    - name: airunway
+      url: https://github.com/ai-runway/airunway
+      check_sets:
+        - community
+        - code
+- name: praxis
+  display_name: Praxis
+  description: The cloud and AI-native proxy server and framework
+  category: orchestration
+  home_url: https://praxis.fast
+  logo_url: https://raw.githubusercontent.com/cncf/artwork/main/projects/praxis/icon/color/praxis-icon-color.svg
+  devstats_url: https://praxis.devstats.cncf.io/
+  accepted_at: "2026-09-29"
+  maturity: sandbox
+  repositories:
+    - name: praxis
+      url: https://github.com/praxis-proxy/praxis
+      check_sets:
+        - community
+        - code
+- name: agent-substrate
+  display_name: Agent Substrate
+  description: A secure-by-default agent execution runtime for running millions of sandboxes
+  category: orchestration
+  home_url: https://github.com/agent-substrate/substrate
+  logo_url: https://raw.githubusercontent.com/agent-substrate/substrate/main/logo/ate-logo.svg
+  devstats_url: https://agentsubstrate.devstats.cncf.io/
+  accepted_at: "2026-09-28"
+  maturity: sandbox
+  repositories:
+    - name: substrate
+      url: https://github.com/agent-substrate/substrate
+      check_sets:
+        - community
+        - code
+- name: openrl
+  display_name: OpenRL
+  description: Self-hosted Kubernetes-native post-training (RL) API for LLMs
+  category: orchestration
+  home_url: https://github.com/gke-labs/open-rl
+  logo_url: https://avatars.githubusercontent.com/u/197140281?s=60&v=4
+  devstats_url: https://openrl.devstats.cncf.io/
+  accepted_at: "2026-09-28"
+  maturity: sandbox
+  repositories:
+    - name: open-rl
+      url: https://github.com/gke-labs/open-rl
+      check_sets:
+        - community
+        - code
+- name: hive
+  display_name: Hive Commons
+  description: Kubernetes-native orchestration for fleets of AI coding agents that autonomously maintain software repositories
+  category: agents
+  home_url: https://hivecommons.dev
+  logo_url: https://raw.githubusercontent.com/cncf/artwork/main/projects/hive-commons/icon/color/hive-commons-icon-color.svg
+  logo_dark_url: https://raw.githubusercontent.com/cncf/artwork/main/projects/hive-commons/icon/white/hive-commons-icon-white.svg
+  devstats_url: https://hivecommons.devstats.cncf.io/
+  accepted_at: "2026-09-29"
+  maturity: sandbox
+  repositories:
+    - name: hive
+      url: https://github.com/hivecommons/hive
+      check_sets:
+        - community
+        - code
+- name: gvisor
+  display_name: gVisor
+  description: Sandboxing layer for running containers and agentic workloads efficiently and securely
+  category: runtime
+  home_url: https://gvisor.dev
+  logo_url: https://raw.githubusercontent.com/cncf/landscape/master/hosted_logos/gvisor.svg
+  accepted_at: "2026-09-28"
+  maturity: sandbox
+  repositories:
+    - name: gvisor
+      url: https://github.com/google/gvisor
+      check_sets:
+        - community
+        - code
+- name: vm-api
+  display_name: vm-api
+  description: Provider-neutral Kubernetes APIs and core controllers for virtual machine lifecycle management
+  category: app definition
+  home_url: https://github.com/vm-api/vm-api
+  logo_url: https://raw.githubusercontent.com/vm-api/vm-api/main/docs/assets/vm-api-logo.svg
+  logo_dark_url: https://raw.githubusercontent.com/vm-api/vm-api/main/docs/assets/vm-api-logo-white.svg
+  devstats_url: https://vmapi.devstats.cncf.io/
+  accepted_at: "2026-09-28"
+  maturity: sandbox
+  repositories:
+    - name: vm-api
+      url: https://github.com/vm-api/vm-api
+      check_sets:
+        - community
+        - code
+    - name: vm-operator
+      url: https://github.com/vmware-tanzu/vm-operator
+      check_sets:
+        - code
+- name: matrixhub
+  display_name: MatrixHub
+  description: MatrixHub is an open-source, self-hosted, Hugging Face-compatible AI model registry and distribution layer for enterprise inference
+  category: inference
+  home_url: https://matrixhub.ai
+  logo_url: https://raw.githubusercontent.com/matrixhub-ai/matrixhub/main/docs/logo/icon/color/matrixhub-icon-color.svg
+  logo_dark_url: https://raw.githubusercontent.com/matrixhub-ai/matrixhub/main/docs/logo/icon/color/matrixhub-icon-colorlight.svg
+  accepted_at: "2026-09-28"
+  maturity: sandbox
+  repositories:
+    - name: matrixhub
+      url: https://github.com/matrixhub-ai/matrixhub
+      check_sets:
+        - community
+        - code
+    - name: hfd
+      url: https://github.com/matrixhub-ai/hfd
+      check_sets:
+        - code-lite
+- name: caipe
+  display_name: CAIPE
+  description: CAIPE is a self-hosted, open-source AI agent platform that provides a shared control plane for building, governing, and operating agents and workflows across cloud-native engineering systems
+  category: agents
+  home_url: https://caipe.io
+  logo_url: https://avatars.githubusercontent.com/u/249087636?s=60&v=4
+  accepted_at: "2026-09-28"
+  maturity: sandbox
+  repositories:
+    - name: ai-platform-engineering
+      url: https://github.com/caipe-io/ai-platform-engineering
+      check_sets:
+        - code
+    - name: caipe-cli
+      url: https://github.com/caipe-io/caipe-cli
+      check_sets:
+        - code
+    - name: agentic-apps
+      url: https://github.com/caipe-io/agentic-apps
+      check_sets:
+        - code-lite
+    - name: governance
+      url: https://github.com/caipe-io/governance
+      check_sets:
+        - community
