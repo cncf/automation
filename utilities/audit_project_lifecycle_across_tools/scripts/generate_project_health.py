@@ -48,7 +48,8 @@ def write_health_report(rows: List[Tuple[str, str, str]], output_path: str) -> N
         row for row in rows
         if row[1] in active and row[2].lower().removesuffix(" - partial") not in healthy_tiers
     ]
-    section("Anomalies", anomalies)
+    for category in ("graduated", "incubating", "sandbox"):
+        section(f"Anomalies - {category.capitalize()}", [row for row in anomalies if row[1] == category])
     for category in categories:
         section(category.capitalize(), [row for row in rows if row[1] == category])
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
