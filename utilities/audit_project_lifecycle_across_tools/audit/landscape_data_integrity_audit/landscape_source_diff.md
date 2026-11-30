@@ -2,6 +2,73 @@
 
 **Scope:** active CNCF projects (excluding TAGs) in `datasources/landscape_audit_pcc_projects.yaml`, compared with Landscape and CLOMonitor.
 
+## Anomalies
+
+### Graduated
+
+| Project | Findings |
+|---|---|
+| cert-manager | **GitHub organization:** PCC `jetstack`, Landscape `cert-manager`, CLOMonitor `cert-manager` |
+| CubeFS | **GitHub organization:** PCC `cubefs`, Landscape `cubefs`, CLOMonitor `chubaofs` |
+| Knative | **GitHub organization:** PCC `knative`, Landscape `knative`, CLOMonitor `knative, knative-extensions` |
+
+### Incubating
+
+| Project | Findings |
+|---|---|
+| KubeVela | **GitHub organization:** PCC `kubevela`, Landscape `kubevela`, CLOMonitor `oam-dev` |
+| OpenCost | **GitHub organization:** PCC `kubecost`, Landscape `opencost`, CLOMonitor `opencost` |
+
+### Sandbox
+
+| Project | Findings |
+|---|---|
+| Agent Substrate | **extra.dev_stats_url:** Landscape missing; CLOMonitor has 'https://agentsubstrate… |
+| AI Runway | **extra.clomonitor_name:** Landscape missing; CLOMonitor has 'airunway'.<br>**extra.dev_stats_url:** Landscape missing; CLOMonitor has 'https://airunway.devst… |
+| Akri | **GitHub organization:** PCC `deislabs`, Landscape `project-akri`, CLOMonitor `project-akri` |
+| bootc | **GitHub organization:** PCC `containers`, Landscape `bootc-dev`, CLOMonitor `bootc-dev` |
+| Cartography | **GitHub organization:** PCC `cartography-cncf`, Landscape `cartography-cncf`, CLOMonitor `lyft` |
+| composefs | **GitHub organization:** PCC `containers`, Landscape `containers`, CLOMonitor `composefs` |
+| Cozystack | **GitHub organization:** PCC `aenix-io`, Landscape `cozystack`, CLOMonitor `cozystack` |
+| DevSpace | **GitHub organization:** PCC `loft-sh`, Landscape `devspace-sh`, CLOMonitor `loft-sh` |
+| easegress | **GitHub organization:** PCC `megaease`, Landscape `easegress-io`, CLOMonitor `megaease` |
+| Eraser | **GitHub organization:** PCC `eraser-dev`, Landscape `eraser-dev`, CLOMonitor `azure` |
+| Headlamp | **GitHub organization:** PCC `kubernetes-sigs`, Landscape `kubernetes-sigs`, CLOMonitor `headlamp-k8s` |
+| Hive Commons | **extra.lfx_slug:** Landscape missing; PCC has 'hive-commons'.<br>**extra.clomonitor_name:** Landscape missing; CLOMonitor has 'hive'.<br>**extra.dev_stats_url:** Landscape missing; CLOMonitor has 'https://hivecommons.de…<br>**extra.accepted:** Landscape missing; CLOMonitor has '2026-09-29'.<br>**project (maturity):** Landscape missing; PCC has 'sandbox'. Landscape missing; …<br>**Match:** missing Landscape project |
+| HolmesGPT | **GitHub organization:** PCC `holmesgpt`, Landscape `holmesgpt`, CLOMonitor `robusta-dev` |
+| Inclavare Containers | **GitHub organization:** PCC `inclavare-containers`, Landscape `inclavare-containers`, CLOMonitor `alibaba` |
+| KAI Scheduler | **GitHub organization:** PCC `kai-scheduler`, Landscape `kai-scheduler`, CLOMonitor `nvidia` |
+| kbind | **GitHub organization:** PCC `kbind-dev`, Landscape `kbind-dev`, CLOMonitor `kube-bind` |
+| KitOps | **GitHub organization:** PCC `jozu-ai`, Landscape `kitops-ml`, CLOMonitor `jozu-ai` |
+| kpt | **GitHub organization:** PCC `kptdev`, Landscape `kptdev`, CLOMonitor `googlecontainertools` |
+| Kube-OVN | **GitHub organization:** PCC `alauda`, Landscape `kubeovn`, CLOMonitor `kubeovn` |
+| KubeElasti | **GitHub organization:** PCC `kubeelasti`, Landscape `kubeelasti`, CLOMonitor `truefoundry` |
+| Kubernetes AI Toolchain Operator (KAITO) | **GitHub organization:** PCC `azure`, Landscape `kaito-project`, CLOMonitor `azure` |
+| Kured | **GitHub organization:** PCC `weaveworks`, Landscape `kubereboot`, CLOMonitor `kubereboot` |
+| Meshery | **project (maturity):** PCC ('sandbox') and CLOMonitor ('incubating') disagree. L… |
+| ModelPack | **GitHub organization:** PCC `cloudnativeai`, Landscape `modelpack`, CLOMonitor `modelpack` |
+| Open Workflow Specification | **extra.dev_stats_url:** Landscape ('https://openworkflow.devstats.cncf.io/') ≠ CL… |
+| OpenRL | **extra.clomonitor_name:** Landscape missing; CLOMonitor has 'openrl'.<br>**extra.dev_stats_url:** Landscape missing; CLOMonitor has 'https://openrl.devstat…<br>**GitHub organization:** PCC `openrl-dev`, Landscape `openrl-dev`, CLOMonitor `gke-labs` |
+| OVN-Kubernetes | **GitHub organization:** PCC `ovn-org`, Landscape `ovn-kubernetes`, CLOMonitor `ovn-kubernetes` |
+| Pixie | **GitHub organization:** PCC `pixie-labs`, Landscape `pixie-io`, CLOMonitor `pixie-io` |
+| Podman Container Tools | **GitHub organization:** PCC `containers`, Landscape `podman-container-tools`, CLOMonitor `containers` |
+| Ratify | **GitHub organization:** PCC `deislabs`, Landscape `ratify-project`, CLOMonitor `ratify-project` |
+| Runme Notebooks | **GitHub organization:** PCC `stateful`, Landscape `runmedev`, CLOMonitor `runmedev` |
+| Schema Driven Configuration | **extra.dev_stats_url:** Landscape missing; CLOMonitor has 'https://sdc.devstats.c… |
+| Service Mesh Performance | **project (maturity):** Landscape ('archived') ≠ PCC ('sandbox').<br>**Match:** missing CLOMonitor project |
+| SlimFaaS | **GitHub organization:** PCC `axafrance`, Landscape `slimplanet`, CLOMonitor `axafrance` |
+| SOPS | **GitHub organization:** PCC `mozilla`, Landscape `getsops`, CLOMonitor `mozilla` |
+| Trickster | **GitHub organization:** PCC `tricksterproxy`, Landscape `trickstercache`, CLOMonitor `trickstercache` |
+| Velero | **GitHub organization:** PCC `velero-io`, Landscape `velero-io`, CLOMonitor `vmware-tanzu` |
+| VS Code Kubernetes Tools | **GitHub organization:** PCC `azure`, Landscape `vscode-kubernetes-tools`, CLOMonitor `vscode-kubernetes-tools` |
+| Youki | **GitHub organization:** PCC `containers`, Landscape `youki-dev`, CLOMonitor `containers` |
+
+### Other
+
+| Project | Findings |
+|---|---|
+| CNCF Binary Project | **extra.lfx_slug:** Landscape missing; PCC has 'cncf-binary'.<br>**Match:** missing Landscape project<br>**Match:** missing CLOMonitor project |
+
 ## Summary
 
 - **PCC project / Landscape rows in scope:** 232
@@ -248,28 +315,6 @@ CLOMonitor includes all GitHub repository owners. Missing or non-GitHub URLs mak
 | xRegistry | sandbox | xregistry | xregistry | Match | xregistry | Match |
 | Youki | sandbox | containers | youki-dev | Mismatch | containers | Match |
 | zot | sandbox | project-zot | project-zot | Match | project-zot | Match |
-
-## Differences (sorted by field)
-
-Each row is one detected mismatch. Sorted by `Field`, then `Project`.
-
-| Field | Project | Maturity | Landscape | PCC | CLOMonitor | Landscape≈CLO? | Note |
-|---|---|---|---|---|---|---|---|
-| extra.accepted | Hive Commons | sandbox | — | — | 2026-09-29 | **No** | Landscape missing; CLOMonitor has '2026-09-29'. |
-| extra.clomonitor_name | AI Runway | sandbox | — | — | airunway | **No** | Landscape missing; CLOMonitor has 'airunway'. |
-| extra.clomonitor_name | Hive Commons | sandbox | — | — | hive | **No** | Landscape missing; CLOMonitor has 'hive'. |
-| extra.clomonitor_name | OpenRL | sandbox | — | — | openrl | **No** | Landscape missing; CLOMonitor has 'openrl'. |
-| extra.dev_stats_url | Agent Substrate | sandbox | — | — | https://agentsubstrate.devstats.cncf.io/ | **No** | Landscape missing; CLOMonitor has 'https://agentsubstrate… |
-| extra.dev_stats_url | AI Runway | sandbox | — | — | https://airunway.devstats.cncf.io/ | **No** | Landscape missing; CLOMonitor has 'https://airunway.devst… |
-| extra.dev_stats_url | Hive Commons | sandbox | — | — | https://hivecommons.devstats.cncf.io/ | **No** | Landscape missing; CLOMonitor has 'https://hivecommons.de… |
-| extra.dev_stats_url | Open Workflow Specification | sandbox | https://openworkflow.devstats.cncf.io/ | — | https://serverlessworkflow.devstats.cncf.io/ | **No** | Landscape ('https://openworkflow.devstats.cncf.io/') ≠ CL… |
-| extra.dev_stats_url | OpenRL | sandbox | — | — | https://openrl.devstats.cncf.io/ | **No** | Landscape missing; CLOMonitor has 'https://openrl.devstat… |
-| extra.dev_stats_url | Schema Driven Configuration | sandbox | — | — | https://sdc.devstats.cncf.io/ | **No** | Landscape missing; CLOMonitor has 'https://sdc.devstats.c… |
-| extra.lfx_slug | CNCF Binary Project | Uncategorized | — | cncf-binary | — | — | Landscape missing; PCC has 'cncf-binary'. |
-| extra.lfx_slug | Hive Commons | sandbox | — | hive-commons | — | — | Landscape missing; PCC has 'hive-commons'. |
-| project (maturity) | Hive Commons | sandbox | — | sandbox | sandbox | **No** | Landscape missing; PCC has 'sandbox'. Landscape missing; … |
-| project (maturity) | Meshery | sandbox | incubating | sandbox | incubating | Yes | PCC ('sandbox') and CLOMonitor ('incubating') disagree. L… |
-| project (maturity) | Service Mesh Performance | sandbox | archived | sandbox | — | — | Landscape ('archived') ≠ PCC ('sandbox'). |
 
 ## Missing Landscape or CLOMonitor match
 
