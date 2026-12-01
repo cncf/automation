@@ -119,11 +119,3 @@ jobs:
             utilities/audit_project_lifecycle_across_tools/datasources/project-maintainers-.project.csv
             utilities/audit_project_lifecycle_across_tools/datasources/devstats.html
             utilities/audit_project_lifecycle_across_tools/datasources/artwork.md
-
-      - name: Enable pull request auto merge
-        if: steps.create_pr.outputs.pull-request-number != ''
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ steps.create_pr.outputs.pull-request-number }}
-        run: |
-          gh pr merge "$PR_NUMBER" --repo "${{ github.repository }}" --squash --auto --delete-branch

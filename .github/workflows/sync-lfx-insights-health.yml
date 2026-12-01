@@ -86,13 +86,6 @@ jobs:
             utilities/audit_project_lifecycle_across_tools/datasources/lfx_insights_health.yaml
             utilities/audit_project_lifecycle_across_tools/audit/project_health.md
 
-      - name: Enable pull request auto merge
-        if: steps.create_pr.outputs.pull-request-number != ''
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ steps.create_pr.outputs.pull-request-number }}
-        run: |
-          gh pr merge "$PR_NUMBER" --repo "${{ github.repository }}" --squash --auto --delete-branch
 
       - name: Publish run summary
         if: always()
