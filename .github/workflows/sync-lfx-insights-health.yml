@@ -32,28 +32,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r utilities/audit_project_lifecycle_across_tools/requirements.txt
 
-      - name: Mint LFX V2 token
-        env:
-          LFX_CLIENT_ID: ${{ secrets.LFX_PROD_CLIENT_ID }}
-          LFX_CLIENT_SECRET: ${{ secrets.LFX_PROD_CLIENT_SECRET }}
-        run: |
-          set -euo pipefail
-          test -n "$LFX_CLIENT_ID" && test -n "$LFX_CLIENT_SECRET"
-          response="$(jq -n --arg id "$LFX_CLIENT_ID" --arg secret "$LFX_CLIENT_SECRET" \
-            '{grant_type: "client_credentials", client_id: $id, client_secret: $secret,
-              audience: "https://lfx-api.v2.cluster.lfx.dev/"}' \
-            | curl --fail --silent --show-error --request POST \
-                --header 'content-type: application/json' --data-binary @- \
-                https://linuxfoundation.auth0.com/oauth/token)"
-          token="$(jq -er '.access_token | strings | select(length > 0)' <<< "$response")"
-          jq -e '(.token_type | ascii_downcase) == "bearer"' <<< "$response" > /dev/null
-          echo "::add-mask::$token"
-          echo "LFX_TOKEN=$token" >> "$GITHUB_ENV"
-
-      - name: Generate pcc_projects.yaml
-        run: python scripts/fetch_pcc_projects.py
-        working-directory: ./utilities/audit_project_lifecycle_across_tools
-
       - name: Generate lfx_insights_health.yaml
         run: |
           test -f datasources/pcc_projects.yaml || (
@@ -70,8 +48,7 @@ jobs:
       - name: Detect health output changes
         id: health_diff
         run: |
-          if git diff --quiet -- utilities/audit_project_lifecycle_across_tools/datasources/pcc_projects.yaml \
-            utilities/audit_project_lifecycle_across_tools/datasources/lfx_insights_health.yaml \
+          if git diff --quiet -- utilities/audit_project_lifecycle_across_tools/datasources/lfx_insights_health.yaml \
             utilities/audit_project_lifecycle_across_tools/audit/project_health.md; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
@@ -106,7 +83,6 @@ jobs:
             - No `LFX_TOKEN` (public badge + project page)
           branch: automation/lfx-insights-health
           add-paths: |
-            utilities/audit_project_lifecycle_across_tools/datasources/pcc_projects.yaml
             utilities/audit_project_lifecycle_across_tools/datasources/lfx_insights_health.yaml
             utilities/audit_project_lifecycle_across_tools/audit/project_health.md
 
