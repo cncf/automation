@@ -2,9 +2,12 @@ name: Sync LFX Insights health scores
 
 on:
   schedule:
-    # Weekly, Sunday 07:00 UTC (low traffic); no LFX_TOKEN required
-    - cron: "0 7 * * 0"
+    - cron: "20 7 * * 0"
   workflow_dispatch:
+
+concurrency:
+  group: sync-lfx-insights-health
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -82,6 +85,7 @@ jobs:
           add-paths: |
             utilities/audit_project_lifecycle_across_tools/datasources/lfx_insights_health.yaml
             utilities/audit_project_lifecycle_across_tools/audit/project_health.md
+
 
       - name: Publish run summary
         if: always()
