@@ -397,7 +397,7 @@ then `gh auth token`; without one, rate-limited lookups are only warnings.
 | `id` | string | Yes | Stable identifier | Slug; unique in the file |
 | `name` | string | Yes | Display name | |
 | `description` | string | No | One-line purpose | |
-| `type` | string | No | Free-form category, e.g. `toc`, `tag`, `subproject`, `board`, `staff` | |
+| `type` | string | No | Free-form category, e.g. `toc`, `tag`, `tcg`, `subproject`, `board`, `staff` | |
 | `url` | string | No | Home page or charter | `http(s)` URL |
 | `teams` | CommitteeTeam[] | Yes | Roles in the committee | At least one; at least one must be non-emeritus |
 
@@ -426,7 +426,7 @@ member's LFID profile, not from this file.
 |-------|------|----------|-------------|-------------|
 | `github` | string | Yes | GitHub handle | No leading `@`; valid GitHub login |
 | `role` | string | No | Position within the team, e.g. `chair`, `vice-chair` | Slug |
-| `liaison` | string[] | No | Committees the member is liaison to, e.g. `[tag-infrastructure, tag-workloads-foundation]` | Non-empty list; each entry is the `id` of another committee in the file, listed once |
+| `liaison` | string[] | No | Committees the member is liaison to, e.g. `[tag-infrastructure, tcg-platform-engineering]` | Non-empty list; each entry is the `id` of another committee in the file, listed once |
 | `elected_by` | string | Yes | Body or constituency that elected/appointed the person (e.g. `Governing Board`, `End User TAB`, `TOC`) | Non-empty free text |
 | `start` | date | Yes | Term start | `YYYY-MM-DD` |
 | `end` | date | No | Term end; omit it when the term has no fixed end (staff, board seats) | `YYYY-MM-DD` after `start`; required in emeritus teams |
