@@ -14,7 +14,7 @@ committees:
         members:
           - github: alice
             role: chair
-            liaison: [tag-example]
+            liaison: [tag-example, tcg-example]
             elected_by: Governing Board
             start: 2025-03-04
             end: 2027-03-04
@@ -54,3 +54,14 @@ committees:
             elected_by: TOC
             start: 2025-07-01
             end: 2027-06-30
+
+  - id: tcg-example
+    name: TCG Example
+    type: tcg
+    teams:
+      - name: organizers
+        members:
+          - github: grace
+            elected_by: TOC
+            start: 2026-01-15
+            end: 2028-01-15

@@ -55,8 +55,8 @@ func TestExampleCommitteesFileIsValid(t *testing.T) {
 	if len(res.Warnings) != 0 {
 		t.Errorf("example committees.yaml should have no warnings, got: %v", res.Warnings)
 	}
-	if res.Committees != 2 {
-		t.Errorf("expected 2 committees, got %d", res.Committees)
+	if res.Committees != 3 {
+		t.Errorf("expected 3 committees, got %d", res.Committees)
 	}
 }
 
@@ -193,6 +193,41 @@ func TestCommitteesValidation(t *testing.T) {
           - github: dave
             elected_by: TOC
             start: 2025-03-04
+`,
+			wantValid: true,
+		},
+		{
+			name: "TOC member can be liaison to a TAG and a TCG",
+			yaml: validCommitteesHeader + `
+  - id: toc
+    name: TOC
+    type: toc
+    teams:
+      - name: members
+        members:
+          - github: alice
+            liaison: [tag-a, tcg-a]
+            elected_by: TOC
+            start: 2025-03-04
+  - id: tag-a
+    name: TAG A
+    type: tag
+    teams:
+      - name: chairs
+        members:
+          - github: carol
+            elected_by: TOC
+            start: 2025-03-04
+  - id: tcg-a
+    name: TCG A
+    type: tcg
+    teams:
+      - name: organizers
+        members:
+          - github: dave
+            elected_by: TOC
+            start: 2025-03-04
+            end: 2027-03-04
 `,
 			wantValid: true,
 		},

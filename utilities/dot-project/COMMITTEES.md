@@ -51,9 +51,9 @@ explains why the file looks the way it does and how CNCF data maps onto it.
   entry's `elected_by` and term; a role change is recorded by editing the
   entry. TAG `chairs` stay a team, because there the role is the whole team.
 - **Liaisons are a member `liaison` list.** TOC members are liaisons to one
-  or more TAGs, so their TOC `members` entry lists the TAG ids, for example
-  `liaison: [tag-infrastructure, tag-workloads-foundation]`. A TAG's liaisons
-  are the members whose `liaison` names it. The validator checks every id
+  or more TAGs and TCGs, so their TOC `members` entry lists those committee
+  ids, for example `liaison: [tag-infrastructure, tcg-platform-engineering]`.
+  A TAG's or TCG's liaisons are the members whose `liaison` names it. The validator checks every id
   exists. The field is not TOC-specific: any member may be liaison to another
   committee in the file.
 - **`elected_by` rather than `source`.** "Source" was ambiguous (data source vs
@@ -72,9 +72,10 @@ explains why the file looks the way it does and how CNCF data maps onto it.
 
 | Committee `id` | Body | Roles (teams) | `elected_by` values | GitHub teams |
 |---|---|---|---|---|
-| `toc` | Technical Oversight Committee: 11 voting members, 2-year staggered terms; plus non-voting alternates | `members` (roles `chair`, `vice-chair`; `liaison` lists the TAGs each member is liaison to), `alternates`, `emeritus` | `Governing Board`, `End User TAB`, `TOC`, `Non-sandbox project maintainers` (charter 6(b)(iii)) | `cncf-toc` (members + alternates), `cncf-toc-voters` (members) |
+| `toc` | Technical Oversight Committee: 11 voting members, 2-year staggered terms; plus non-voting alternates | `members` (roles `chair`, `vice-chair`; `liaison` lists the TAGs and TCGs each member is liaison to), `alternates`, `emeritus` | `Governing Board`, `End User TAB`, `TOC`, `Non-sandbox project maintainers` (charter 6(b)(iii)) | `cncf-toc` (members + alternates), `cncf-toc-voters` (members) |
 | `tag-*` | Technical Advisory Groups, overseen by the TOC: chairs and tech leads serve 2-year terms | `chairs`, `tech-leads` (liaisons are the TOC members whose `liaison` names the TAG) | `TOC` (tech leads are nominated by chairs and approved by the TOC) | `tag-<x>-chairs`, `tag-<x>-tech-leads`, `tag-<x>-leads`, `cncf-tag-leads` |
 | `tag-*-<sub>` | TAG subprojects: 1-year terms | `leads` | the parent TAG (super-majority of the parent body) | none |
+| `tcg-*` | Technical Community Groups, overseen by the TOC through a TOC liaison: organizers serve 2-year terms | `organizers` (liaisons are the TOC members whose `liaison` names the TCG) | `TOC` | none yet |
 | `mentoring-subproject` | TOC subproject: 1-year terms | `chairs`, `tech-leads` | `TOC` | none |
 | `end-user-tab` | End User Technical Advisory Board | `members` (roles `chair`, `vice-chair`, `apac-chair`), `emeritus` | seat: `End User Platinum/Gold/Silver members`, `End User community (at-large)`, `TOC` | `cncf-tab` |
 | `governing-board` | Governing Board | `members` (roles `chair`, `vice-chair`) | seat: member tier, `Kubernetes project`, `Developer seat`, ex-officio TOC/TAB chair | `cncf-gb` |
@@ -134,9 +135,9 @@ to skip that.
 2. Many GB members and most non-technical staff have no GitHub handle. Do they
    belong in this file (which would make `github` optional), or do their pages
    keep another source?
-3. Should the Ambassadors program, the Marketing Committee and the TCGs
-   (Technical Community Groups) be modelled here? There is no structured
-   source for TCG membership today.
+3. Should the Ambassadors program and the Marketing Committee be modelled
+   here? TCGs (Technical Community Groups) are modelled as `tcg-*`
+   committees.
 4. Who owns `elected_by` for historical TOC terms and for GB seats that
    `people.json` does not describe (bootstrapped as `unknown`)?
 5. Should the cncf.io people pages read this file directly, or should a
