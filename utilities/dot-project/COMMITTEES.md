@@ -56,6 +56,14 @@ explains why the file looks the way it does and how CNCF data maps onto it.
   are the members whose `liaison` names it. The validator checks every id
   exists. The field is not TOC-specific: any member may be liaison to another
   committee in the file.
+- **Liaison groups have no roster.** Some liaison targets, such as CNCF TOC
+  Community Groups (TCGs), have no formal seats to record, and a committee
+  needs at least one non-empty team. Since schema `1.1.0` they are declared
+  in the top-level `liaison_groups` list (`id`, `name`, optional `url`) and
+  can then be named in `liaison`, for example
+  `liaison: [tag-workloads-foundation, tcg-artificial-intelligence]`. They
+  carry no members or personal data. Ids share one namespace with
+  committees.
 - **`elected_by` rather than `source`.** "Source" was ambiguous (data source vs
   selecting body). `elected_by` names the selecting body or constituency, which
   is what the people pages show (e.g. "GB-appointed").

@@ -1,8 +1,12 @@
 # committees.yaml — roster of an organization's governance bodies.
 # Schema: https://github.com/cncf/automation/blob/main/utilities/dot-project/SCHEMA.md#committeesyaml
 # Lives at the root of the organization's .project repository (e.g. cncf/.project).
-schema_version: "1.0.0"
+schema_version: "1.1.0"
 org: example-org
+# Groups members can be liaison to whose rosters are not kept here.
+liaison_groups:
+  - id: cg-example
+    name: Example Community Group
 committees:
   - id: toc
     name: Technical Oversight Committee
@@ -14,7 +18,7 @@ committees:
         members:
           - github: alice
             role: chair
-            liaison: [tag-example]
+            liaison: [tag-example, cg-example]
             elected_by: Governing Board
             start: 2025-03-04
             end: 2027-03-04

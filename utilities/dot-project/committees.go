@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -17,9 +18,23 @@ import (
 // staff teams). It is deliberately organization-agnostic so the same schema
 // serves the CNCF, Kubernetes, or any other GitHub organization.
 type CommitteesConfig struct {
-	SchemaVersion string      `json:"schema_version" yaml:"schema_version"`
-	Org           string      `json:"org,omitempty" yaml:"org,omitempty"`
-	Committees    []Committee `json:"committees" yaml:"committees"`
+	SchemaVersion string         `json:"schema_version" yaml:"schema_version"`
+	Org           string         `json:"org,omitempty" yaml:"org,omitempty"`
+	LiaisonGroups []LiaisonGroup `json:"liaison_groups,omitempty" yaml:"liaison_groups,omitempty"`
+	Committees    []Committee    `json:"committees" yaml:"committees"`
+}
+
+// SupportedCommitteesSchemaVersions lists the committees.yaml schema versions
+// this validator accepts.
+var SupportedCommitteesSchemaVersions = []string{committeesSchemaVersionV1, CommitteesSchemaVersion}
+
+// LiaisonGroup declares a group that members may be liaison to but whose
+// roster is not kept in the file, such as a community group. It carries no
+// members or personal data; unknown fields are rejected by strict decoding.
+type LiaisonGroup struct {
+	ID   string `json:"id" yaml:"id"`
+	Name string `json:"name" yaml:"name"`
+	URL  string `json:"url,omitempty" yaml:"url,omitempty"`
 }
 
 // Committee is one governance body, such as a technical oversight committee,
@@ -44,7 +59,8 @@ type CommitteeTeam struct {
 
 // CommitteeMember is one seat holder. Role is an optional
 // position within the team (chair, vice-chair, ...). Liaison lists the ids of
-// other committees in the file that the member is liaison to. End is
+// other committees or liaison groups in the file that the member is liaison
+// to. End is
 // optional: nil means the term has no fixed end date (staff, board seats,
 // open terms).
 type CommitteeMember struct {
@@ -233,12 +249,14 @@ func ValidateCommittees(cfg CommitteesConfig, now time.Time) CommitteesValidatio
 		ids:   make(map[string]bool),
 	}
 
-	switch cfg.SchemaVersion {
-	case "":
+	switch {
+	case cfg.SchemaVersion == "":
 		v.errorf("schema_version is required")
-	case CommitteesSchemaVersion:
-	default:
-		v.errorf("schema_version %q is not supported (expected %q)", cfg.SchemaVersion, CommitteesSchemaVersion)
+	case !slices.Contains(SupportedCommitteesSchemaVersions, cfg.SchemaVersion):
+		v.errorf("schema_version %q is not supported (supported: %s)",
+			cfg.SchemaVersion, strings.Join(SupportedCommitteesSchemaVersions, ", "))
+	case cfg.SchemaVersion == committeesSchemaVersionV1 && len(cfg.LiaisonGroups) > 0:
+		v.errorf("liaison_groups requires schema_version %q", CommitteesSchemaVersion)
 	}
 
 	if len(cfg.Committees) == 0 {
@@ -246,13 +264,18 @@ func ValidateCommittees(cfg CommitteesConfig, now time.Time) CommitteesValidatio
 	}
 
 	// Collected up front so a liaison may name a committee defined later.
+	committeeIDs := make(map[string]bool)
 	for _, c := range cfg.Committees {
 		if c.ID != "" {
-			if v.ids[c.ID] {
+			if committeeIDs[c.ID] {
 				v.errorf("committees[%s]: duplicate id", c.ID)
 			}
+			committeeIDs[c.ID] = true
 			v.ids[c.ID] = true
 		}
+	}
+	for i, g := range cfg.LiaisonGroups {
+		v.liaisonGroup(i, g, committeeIDs)
 	}
 
 	for i, c := range cfg.Committees {
@@ -267,8 +290,33 @@ func ValidateCommittees(cfg CommitteesConfig, now time.Time) CommitteesValidatio
 type committeesValidator struct {
 	res   CommitteesValidationResult
 	today time.Time
-	ids   map[string]bool // every committee id in the file
+	ids   map[string]bool // every committee and liaison group id in the file
 	cid   string          // id of the committee being validated
+}
+
+// liaisonGroup validates one liaison_groups entry. Ids share one namespace
+// with committees so that a liaison entry is never ambiguous.
+func (v *committeesValidator) liaisonGroup(i int, g LiaisonGroup, committeeIDs map[string]bool) {
+	gpath := fmt.Sprintf("liaison_groups[%s]", g.ID)
+	switch {
+	case g.ID == "":
+		gpath = fmt.Sprintf("liaison_groups[%d]", i)
+		v.errorf("%s: id is required", gpath)
+	case !isValidSlug(g.ID):
+		v.errorf("%s: id must be lowercase letters, digits and hyphens", gpath)
+	case committeeIDs[g.ID]:
+		v.errorf("%s: id is already used by a committee", gpath)
+	case v.ids[g.ID]:
+		v.errorf("%s: duplicate id", gpath)
+	default:
+		v.ids[g.ID] = true
+	}
+	if strings.TrimSpace(g.Name) == "" {
+		v.errorf("%s: name is required", gpath)
+	}
+	if g.URL != "" && !isValidURL(g.URL) {
+		v.errorf("%s: url %q is not a valid http(s) URL", gpath, g.URL)
+	}
 }
 
 func (v *committeesValidator) errorf(format string, args ...any) {
@@ -388,7 +436,7 @@ func (v *committeesValidator) member(tpath string, k int, m CommitteeMember, eme
 		case listed[id]:
 			v.errorf("%s: liaison %q is listed more than once", mpath, id)
 		case !v.ids[id]:
-			v.errorf("%s: liaison %q is not a committee id in this file", mpath, id)
+			v.errorf("%s: liaison %q is not a committee or liaison group id in this file", mpath, id)
 		case id == v.cid:
 			v.errorf("%s: liaison %q is the member's own committee", mpath, id)
 		}
@@ -469,10 +517,16 @@ func overlappingTerms(members []CommitteeMember) []string {
 }
 
 // CollectCommitteeLinks returns one link per distinct member handle, plus each
-// committee URL, so -check-links catches renamed or deleted GitHub accounts.
+// committee and liaison group URL, so -check-links catches renamed or deleted
+// GitHub accounts.
 func CollectCommitteeLinks(cfg CommitteesConfig, source string) []Link {
 	var links []Link
 	seen := make(map[string]bool)
+	for _, g := range cfg.LiaisonGroups {
+		if g.URL != "" {
+			links = append(links, newLink(source, fmt.Sprintf("liaison_groups[%s].url", g.ID), g.URL, g.URL))
+		}
+	}
 	for _, c := range cfg.Committees {
 		if c.URL != "" {
 			links = append(links, newLink(source, fmt.Sprintf("committees[%s].url", c.ID), c.URL, c.URL))

@@ -59,9 +59,14 @@ const (
 	// organization's .project repository.
 	CommitteesFileName = "committees.yaml"
 
-	// CommitteesSchemaVersion is the committees.yaml schema version this
-	// validator understands.
-	CommitteesSchemaVersion = "1.0.0"
+	// CommitteesSchemaVersion is the latest committees.yaml schema version.
+	// 1.1.0 adds the optional top-level liaison_groups list; 1.0.0 files
+	// remain valid unchanged (see SupportedCommitteesSchemaVersions).
+	CommitteesSchemaVersion = "1.1.0"
+
+	// committeesSchemaVersionV1 is the original committees.yaml schema,
+	// which does not allow liaison_groups.
+	committeesSchemaVersionV1 = "1.0.0"
 
 	// CommitteeDateLayout is the format of every start/end date in
 	// committees.yaml (ISO 8601 calendar date).

@@ -219,7 +219,7 @@ func TestCommitteesValidation(t *testing.T) {
 `,
 			wantErrors: []string{
 				`members[alice]: liaison "tag-a" is listed more than once`,
-				`members[alice]: liaison "tag-missing" is not a committee id in this file`,
+				`members[alice]: liaison "tag-missing" is not a committee or liaison group id in this file`,
 				`members[alice]: liaison "toc" is the member's own committee`,
 			},
 		},
@@ -614,6 +614,95 @@ committees:
 			wantErrors: []string{`schema_version "9.9.9" is not supported`},
 		},
 		{
+			name: "liaison may name a declared liaison group",
+			yaml: `schema_version: "1.1.0"
+liaison_groups:
+  - id: tcg-example
+    name: TCG Example
+    url: https://example.org/tcg
+committees:
+  - id: toc
+    name: TOC
+    teams:
+      - name: members
+        members:
+          - github: alice
+            liaison: [tcg-example]
+            elected_by: TOC
+            start: 2025-03-04
+`,
+			wantValid: true,
+		},
+		{
+			name: "liaison groups must be well formed and ids unique across groups and committees",
+			yaml: `schema_version: "1.1.0"
+liaison_groups:
+  - id: tcg-a
+    name: TCG A
+  - id: tcg-a
+    name: TCG A again
+  - id: toc
+    name: Clashes with a committee
+  - id: Bad_ID
+    name: ""
+    url: not-a-url
+  - name: No id
+committees:
+  - id: toc
+    name: TOC
+    teams:
+      - name: members
+        members:
+          - github: alice
+            liaison: [tcg-typo]
+            elected_by: TOC
+            start: 2025-03-04
+`,
+			wantErrors: []string{
+				"liaison_groups[tcg-a]: duplicate id",
+				"liaison_groups[toc]: id is already used by a committee",
+				"liaison_groups[Bad_ID]: id must be lowercase letters, digits and hyphens",
+				"liaison_groups[Bad_ID]: name is required",
+				`liaison_groups[Bad_ID]: url "not-a-url" is not a valid http(s) URL`,
+				"liaison_groups[4]: id is required",
+				`members[alice]: liaison "tcg-typo" is not a committee or liaison group id in this file`,
+			},
+		},
+		{
+			name: "liaison groups require schema 1.1.0",
+			yaml: `schema_version: "1.0.0"
+liaison_groups:
+  - id: tcg-example
+    name: TCG Example
+committees:
+  - id: toc
+    name: TOC
+    teams:
+      - name: members
+        members:
+          - github: alice
+            liaison: [tcg-example]
+            elected_by: TOC
+            start: 2025-03-04
+`,
+			wantErrors: []string{`liaison_groups requires schema_version "1.1.0"`},
+		},
+		{
+			name: "schema 1.1.0 without liaison groups",
+			yaml: `schema_version: "1.1.0"
+committees:
+  - id: toc
+    name: TOC
+    teams:
+      - name: members
+        members:
+          - github: alice
+            elected_by: TOC
+            start: 2025-03-04
+`,
+			wantValid: true,
+		},
+		{
 			name:       "empty committees",
 			yaml:       `schema_version: "1.0.0"` + "\ncommittees: []\n",
 			wantErrors: []string{"committees list cannot be empty"},
@@ -669,6 +758,7 @@ func TestCommitteesUnknownFieldsAreParseErrors(t *testing.T) {
         votng: true
 `,
 		"organisation": `schema_version: "1.0.0"` + "\norganisation: cncf\n",
+		"members":      `schema_version: "1.1.0"` + "\nliaison_groups:\n  - id: tcg-a\n    name: TCG A\n    members: [alice]\n",
 	}
 	for field, content := range cases {
 		_, err := ValidateCommitteesFile(writeCommitteesFile(t, content), committeesTestNow)
@@ -775,6 +865,17 @@ func TestCollectCommitteeLinksDeduplicatesHandles(t *testing.T) {
 		if l.URL == "alice" && l.Resolved != "https://github.com/alice" {
 			t.Errorf("alice resolved to %q", l.Resolved)
 		}
+	}
+}
+
+func TestCollectCommitteeLinksIncludesLiaisonGroupURLs(t *testing.T) {
+	cfg := CommitteesConfig{LiaisonGroups: []LiaisonGroup{
+		{ID: "tcg-a", Name: "TCG A", URL: "https://example.org/tcg-a"},
+		{ID: "tcg-b", Name: "TCG B"},
+	}}
+	links := CollectCommitteeLinks(cfg, CommitteesFileName)
+	if len(links) != 1 || links[0].URL != "https://example.org/tcg-a" || links[0].Field != "liaison_groups[tcg-a].url" {
+		t.Errorf("expected only the tcg-a url, got %+v", links)
 	}
 }
 

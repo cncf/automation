@@ -332,7 +332,7 @@ accurate. Changes to one do not update the others.
 1. **Unknown fields are rejected** -- any field not in this schema causes a validation error
 2. **URL validation** -- all URLs must have `http://` or `https://` scheme and a valid domain
 3. **Email validation** -- uses RFC 5322 parsing
-4. **Slug format** -- lowercase letters, digits, and hyphens; no leading/trailing hyphens
+7. **Slug format** -- lowercase letters, digits, and hyphens; no leading/trailing hyphens
 5. **Maturity ordering** -- maturity_log entries must be in chronological order
 6. **Handle normalization** -- leading `@` and whitespace are stripped; duplicates are detected case-insensitively
 7. **Required managed team** -- every maintainer entry must include at least one team with `managed: true` (or `managed` omitted) that has at least one member
@@ -386,9 +386,28 @@ then `gh auth token`; without one, rate-limited lookups are only warnings.
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `schema_version` | string | Yes | Must be `"1.0.0"` |
+| `schema_version` | string | Yes | `"1.1.0"` (current) or `"1.0.0"`. `1.0.0` files stay valid but cannot use `liaison_groups` |
 | `org` | string | No | GitHub organization that owns the `github_teams` |
+| `liaison_groups` | LiaisonGroup[] | No | Groups members may be liaison to whose rosters are not kept in the file. Requires `1.1.0` |
 | `committees` | Committee[] | Yes | At least one entry |
+
+### LiaisonGroup
+
+A liaison target that is not a committee, such as a community group with no
+formal roster. It declares only an id and a name: no members, teams or
+personal data, and no other fields are accepted.
+
+| Field | Type | Required | Description | Constraints |
+|-------|------|----------|-------------|-------------|
+| `id` | string | Yes | Stable identifier used in `liaison` lists | Slug; unique across `liaison_groups` and committee `id`s |
+| `name` | string | Yes | Display name | |
+| `url` | string | No | Home page | `http(s)` URL |
+
+```yaml
+liaison_groups:
+  - id: tcg-artificial-intelligence
+    name: TCG Artificial Intelligence
+```
 
 ### Committee
 
@@ -426,7 +445,7 @@ member's LFID profile, not from this file.
 |-------|------|----------|-------------|-------------|
 | `github` | string | Yes | GitHub handle | No leading `@`; valid GitHub login |
 | `role` | string | No | Position within the team, e.g. `chair`, `vice-chair` | Slug |
-| `liaison` | string[] | No | Committees the member is liaison to, e.g. `[tag-infrastructure, tag-workloads-foundation]` | Non-empty list; each entry is the `id` of another committee in the file, listed once |
+| `liaison` | string[] | No | Committees or liaison groups the member is liaison to, e.g. `[tag-infrastructure, tcg-artificial-intelligence]` | Non-empty list; each entry is the `id` of another committee or of a `liaison_groups` entry in the file, listed once |
 | `elected_by` | string | Yes | Body or constituency that elected/appointed the person (e.g. `Governing Board`, `End User TAB`, `TOC`) | Non-empty free text |
 | `start` | date | Yes | Term start | `YYYY-MM-DD` |
 | `end` | date | No | Term end; omit it when the term has no fixed end (staff, board seats) | `YYYY-MM-DD` after `start`; required in emeritus teams |
@@ -440,10 +459,11 @@ Errors fail validation:
 
 1. A file with more than one YAML document; unknown fields at any level, duplicate keys, and bare-string members
 2. Missing required fields, bad slugs, bad handles, bad dates, `end` not after `start`
-3. Duplicate committee `id`s, duplicate team names in a committee; a `liaison` entry that is repeated, is not a committee `id` in the file, or is the member's own committee
-4. A team with no members, or a committee whose teams are all emeritus
-5. Emeritus teams that grant GitHub teams, or emeritus members without an `end`
-6. A handle repeated within one team with **overlapping** terms (case-insensitive); a missing `end` counts as open. Repeats with disjoint terms record re-elections or separate stints
+3. Duplicate committee or liaison group `id`s (one namespace), duplicate team names in a committee; a `liaison` entry that is repeated, is not a committee or liaison group `id` in the file, or is the member's own committee
+4. An unsupported `schema_version`, or `liaison_groups` in a `1.0.0` file
+5. A team with no members, or a committee whose teams are all emeritus
+6. Emeritus teams that grant GitHub teams, or emeritus members without an `end`
+7. A handle repeated within one team with **overlapping** terms (case-insensitive); a missing `end` counts as open. Repeats with disjoint terms record re-elections or separate stints
 
 Warnings never fail validation, so a file does not start failing CI just
 because time passed:
