@@ -1,0 +1,15 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: pqc-key-exchange
+  namespace: envoy-gateway
+spec:
+  targetRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: shared-gateway
+  tls:
+    ecdhCurves:
+    - X25519MLKEM768
+    - X25519
+    - P-256
