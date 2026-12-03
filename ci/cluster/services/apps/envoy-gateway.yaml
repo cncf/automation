@@ -13,7 +13,7 @@ spec:
   source:
     chart: gateway-helm
     repoURL: docker.io/envoyproxy
-    targetRevision: v1.9.4
+    targetRevision: v1.10.0
   destination:
     namespace: envoy-gateway-system
     server: https://kubernetes.default.svc
