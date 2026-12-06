@@ -1985,6 +1985,27 @@
       "findings": []
     },
     {
+      "name": "CAIPE",
+      "landscape_name": "CAIPE",
+      "path": "Provisioning / Automation & Configuration",
+      "maturity": "sandbox",
+      "match_note": "clomonitor_name+lfx_slug",
+      "matched_pcc": true,
+      "matched_landscape": true,
+      "matched_clomonitor": true,
+      "github_orgs": {
+        "pcc_owner": "caipe-io",
+        "pcc_status": "Matchable",
+        "landscape_owner": "caipe-io",
+        "clomonitor_owners": [
+          "caipe-io"
+        ],
+        "landscape_status": "Match",
+        "clomonitor_status": "Match"
+      },
+      "findings": []
+    },
+    {
       "name": "Capsule",
       "landscape_name": "Capsule",
       "path": "Orchestration & Management / Scheduling & Orchestration",
@@ -3670,6 +3691,27 @@
       "findings": []
     },
     {
+      "name": "MatrixHub",
+      "landscape_name": "MatrixHub",
+      "path": "AI Native Infra / Model Asset and Registry",
+      "maturity": "sandbox",
+      "match_note": "clomonitor_name+lfx_slug",
+      "matched_pcc": true,
+      "matched_landscape": true,
+      "matched_clomonitor": true,
+      "github_orgs": {
+        "pcc_owner": "matrixhub-ai",
+        "pcc_status": "Matchable",
+        "landscape_owner": "matrixhub-ai",
+        "clomonitor_owners": [
+          "matrixhub-ai"
+        ],
+        "landscape_status": "Match",
+        "clomonitor_status": "Match"
+      },
+      "findings": []
+    },
+    {
       "name": "Meshery",
       "landscape_name": "Meshery",
       "path": "Provisioning / Automation & Configuration",
@@ -4859,6 +4901,74 @@
         "clomonitor_status": "Match"
       },
       "findings": []
+    },
+    {
+      "name": "vm-api",
+      "landscape_name": "",
+      "path": "",
+      "maturity": "sandbox",
+      "match_note": "no_landscape_match",
+      "matched_pcc": true,
+      "matched_landscape": false,
+      "matched_clomonitor": true,
+      "github_orgs": {
+        "pcc_owner": "vm-api",
+        "pcc_status": "Matchable",
+        "landscape_owner": null,
+        "clomonitor_owners": [
+          "vm-api",
+          "vmware-tanzu"
+        ],
+        "landscape_status": "Missing",
+        "clomonitor_status": "Mismatch"
+      },
+      "findings": [
+        {
+          "field": "extra.lfx_slug",
+          "landscape": null,
+          "pcc": "vm-api",
+          "clomonitor": null,
+          "pcc_clomonitor_agree": null,
+          "landscape_clomonitor_agree": null,
+          "message": "Landscape missing; PCC has 'vm-api'."
+        },
+        {
+          "field": "extra.clomonitor_name",
+          "landscape": null,
+          "pcc": null,
+          "clomonitor": "vm-api",
+          "pcc_clomonitor_agree": null,
+          "landscape_clomonitor_agree": false,
+          "message": "Landscape missing; CLOMonitor has 'vm-api'."
+        },
+        {
+          "field": "extra.dev_stats_url",
+          "landscape": null,
+          "pcc": null,
+          "clomonitor": "https://vmapi.devstats.cncf.io/",
+          "pcc_clomonitor_agree": null,
+          "landscape_clomonitor_agree": false,
+          "message": "Landscape missing; CLOMonitor has 'https://vmapi.devstats.cncf.io/'."
+        },
+        {
+          "field": "extra.accepted",
+          "landscape": null,
+          "pcc": null,
+          "clomonitor": "2026-09-28",
+          "pcc_clomonitor_agree": null,
+          "landscape_clomonitor_agree": false,
+          "message": "Landscape missing; CLOMonitor has '2026-09-28'."
+        },
+        {
+          "field": "project (maturity)",
+          "landscape": null,
+          "pcc": "sandbox",
+          "clomonitor": "sandbox",
+          "pcc_clomonitor_agree": true,
+          "landscape_clomonitor_agree": false,
+          "message": "Landscape missing; PCC has 'sandbox'. Landscape missing; CLOMonitor has 'sandbox'."
+        }
+      ]
     },
     {
       "name": "VS Code Kubernetes Tools",
