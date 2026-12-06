@@ -8,6 +8,7 @@
 | Metal³ | metal3 | metal3 | incubating | incubating | incubating | incubating | - | - |
 | Agent Substrate | agent-substrate | agent-substrate | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | AI Runway | ai-runway | ai-runway | sandbox | sandbox | sandbox | sandbox | sandbox | - |
+| CAIPE | caipe | caipe | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | Cedar | cedar-policy | cedar-policy | sandbox | sandbox | - | sandbox | - | sandbox |
 | composefs | composefs | composefs | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | Copa | copacetic | copacetic | sandbox | sandbox | sandbox | sandbox | sandbox | - |
@@ -21,10 +22,9 @@
 | Service Mesh Performance | service-mesh-performance | service-mesh-performance | sandbox | archived | - | - | - | archived |
 | <QHTTPX> | - | - | forming | - | - | - | - | - |
 | agent-airlock | - | - | forming | - | - | - | - | - |
-| agentregistry | - | - | forming | - | - | - | - | - |
+| agentregistry | - | agentregistry | forming | sandbox | - | - | sandbox | - |
 | AIBrix | - | - | forming | - | - | - | - | - |
 | BLAFS | - | - | forming | - | - | - | - | - |
-| CAIPE | - | caipe | forming | sandbox | sandbox | sandbox | sandbox | - |
 | CNCF Toolbox | - | - | forming | - | - | - | - | - |
 | Conveyor CI | - | - | forming | - | - | - | - | - |
 | Cruise | - | - | forming | - | - | - | - | - |
@@ -38,7 +38,6 @@
 | Kmesh | - | kmesh | forming | sandbox | sandbox | sandbox | sandbox | sandbox |
 | ksctl | - | - | forming | - | - | - | - | - |
 | KubeRay | - | kuberay | forming | sandbox | sandbox | sandbox | sandbox | sandbox |
-| MatrixHub | - | matrixhub | forming | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Michelangelo | - | - | forming | - | - | - | - | - |
 | Modelplane | - | - | forming | - | - | - | - | - |
 | OpenShell | - | nvidia-openshell | forming | sandbox | sandbox | sandbox | sandbox | - |
@@ -50,36 +49,35 @@
 | ServiceRadar | - | - | forming | - | - | - | - | - |
 | Terrascan | - | - | forming | - | - | - | - | - |
 | Unbounded | - | - | forming | - | - | - | - | - |
-| vm-api | - | - | forming | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Zeish | - | - | forming | - | - | - | - | - |
-| Brigade | - | brigade | archived | archived | - | - | - | archived |
-| CNI-Genie | - | cni-genie | archived | archived | - | - | - | - |
-| Curiefense | - | curiefense | archived | archived | - | - | - | archived |
-| Curve | - | curve | archived | archived | - | - | - | archived |
-| Devstream | - | devstream | archived | archived | - | - | - | archived |
-| FabEdge | - | fabedge | archived | archived | - | - | - | archived |
-| Fonio | - | ingraind | archived | archived | - | - | - | archived |
-| Hexa | - | hexa | archived | archived | - | - | - | archived |
-| Keptn | - | keptn | archived | archived | - | - | - | archived |
-| Krator | - | krator | archived | archived | - | - | - | archived |
-| Krustlet | - | krustlet | archived | archived | - | - | - | archived |
-| KubeDL | - | kubedl | archived | archived | - | - | - | archived |
-| Merbridge | - | merbridge | archived | archived | - | - | - | archived |
-| Nocalhost | - | nocalhost | archived | archived | - | - | - | archived |
-| Open Service Mesh | - | OSM | archived | archived | - | - | - | archived |
-| OpenELB | - | openelb | archived | archived | - | - | - | archived |
-| OpenMetrics | - | openmetrics | archived | archived | - | - | - | archived |
-| OpenTracing | - | opentracing | archived | archived | - | - | - | archived |
-| Pravega | - | pravega | archived | archived | - | - | - | archived |
-| RKT | - | rkt | archived | archived | - | - | - | archived |
-| sealer | - | sealer | archived | archived | - | - | - | archived |
-| Service Mesh Interface | - | smi | archived | archived | - | - | - | archived |
-| skooner | - | k8dash | archived | archived | - | - | - | archived |
-| SuperEdge | - | superedge | archived | archived | - | - | - | archived |
-| Teller | - | teller | archived | archived | - | - | - | archived |
-| Vineyard | - | vineyard | archived | archived | - | - | - | archived |
-| Xline | - | xline | archived | archived | - | - | - | archived |
-| Agent Sandbox | - | - | prospect | - | - | - | - | - |
+| Brigade | brigade | brigade | archived | archived | - | - | - | archived |
+| CNI-Genie | cni-genie | cni-genie | archived | archived | - | - | - | - |
+| Curiefense | curiefense | curiefense | archived | archived | - | - | - | archived |
+| Curve | curve | curve | archived | archived | - | - | - | archived |
+| Devstream | devstream | devstream | archived | archived | - | - | - | archived |
+| FabEdge | fabedge | fabedge | archived | archived | - | - | - | archived |
+| Fonio | ingraind | ingraind | archived | archived | - | - | - | archived |
+| Hexa | hexa | hexa | archived | archived | - | - | - | archived |
+| Keptn | keptn | keptn | archived | archived | - | - | - | archived |
+| Krator | krator | krator | archived | archived | - | - | - | archived |
+| Krustlet | krustlet | krustlet | archived | archived | - | - | - | archived |
+| KubeDL | kubedl | kubedl | archived | archived | - | - | - | archived |
+| Merbridge | merbridge | merbridge | archived | archived | - | - | - | archived |
+| Nocalhost | nocalhost | nocalhost | archived | archived | - | - | - | archived |
+| Open Service Mesh | osm | OSM | archived | archived | - | - | - | archived |
+| OpenELB | openelb | openelb | archived | archived | - | - | - | archived |
+| OpenMetrics | openmetrics | openmetrics | archived | archived | - | - | - | archived |
+| OpenTracing | opentracing | opentracing | archived | archived | - | - | - | archived |
+| Pravega | pravega | pravega | archived | archived | - | - | - | archived |
+| RKT | rkt | rkt | archived | archived | - | - | - | archived |
+| sealer | sealer | sealer | archived | archived | - | - | - | archived |
+| Service Mesh Interface | smi | smi | archived | archived | - | - | - | archived |
+| skooner | k8dash | k8dash | archived | archived | - | - | - | archived |
+| SuperEdge | superedge | superedge | archived | archived | - | - | - | archived |
+| Teller | teller | teller | archived | archived | - | - | - | archived |
+| Vineyard | vineyard | vineyard | archived | archived | - | - | - | archived |
+| Xline | xline | xline | archived | archived | - | - | - | archived |
+| Agent Sandbox | agent-sandbox | - | prospect | - | - | - | - | - |
 
 ## Graduated
 
@@ -108,7 +106,7 @@
 | Istio | istio | istio | graduated | graduated | graduated | graduated | graduated | graduated |
 | Jaeger | jaeger | jaeger | graduated | graduated | graduated | graduated | graduated | graduated |
 | karmada | karmada | karmada | graduated | graduated | graduated | graduated | graduated | graduated |
-| KEDA | KEDA | KEDA | graduated | graduated | graduated | graduated | graduated | graduated |
+| KEDA | keda | KEDA | graduated | graduated | graduated | graduated | graduated | graduated |
 | Knative | knative | knative | graduated | graduated | graduated | graduated | graduated | graduated |
 | KubeEdge | kubeedge | kubeedge | graduated | graduated | graduated | graduated | graduated | graduated |
 | Kubeflow | kubeflow | kubeflow | graduated | graduated | graduated | graduated | graduated | graduated |
@@ -133,7 +131,7 @@
 |---|---|---|---|---|---|---|---|---|
 | Artifact Hub | artifact-hub | artifact-hub | incubating | incubating | incubating | incubating | incubating | incubating |
 | Backstage | backstage | backstage | incubating | incubating | incubating | incubating | incubating | incubating |
-| Chaos Mesh | ChaosMesh | ChaosMesh | incubating | incubating | incubating | incubating | incubating | incubating |
+| Chaos Mesh | chaosmesh | ChaosMesh | incubating | incubating | incubating | incubating | incubating | incubating |
 | Cloud Custodian | c7n | c7n | incubating | incubating | incubating | incubating | incubating | incubating |
 | CloudNativePG | cloudnativepg | cloudnativepg | incubating | incubating | incubating | incubating | incubating | incubating |
 | CNI | cni | cni | incubating | incubating | incubating | incubating | incubating | incubating |
@@ -166,7 +164,7 @@
 | Strimzi | strimzi | strimzi | incubating | incubating | incubating | incubating | incubating | incubating |
 | Tekton | tekton | tekton | incubating | incubating | incubating | incubating | incubating | incubating |
 | Thanos | thanos | thanos | incubating | incubating | incubating | incubating | incubating | incubating |
-| Volcano | Volcano | Volcano | incubating | incubating | incubating | incubating | incubating | incubating |
+| Volcano | volcano | Volcano | incubating | incubating | incubating | incubating | incubating | incubating |
 | wasmCloud | wasmcloud | wasmcloud | incubating | incubating | incubating | incubating | incubating | incubating |
 
 ## Sandbox
@@ -184,10 +182,11 @@
 | Athenz | athenz | athenz | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Atlantis | atlantis | atlantis | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Bank-Vaults | bank-vaults | bank-vaults | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
-| BFE | BFE | BFE | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
+| BFE | bfe | BFE | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | bootc | bootc | bootc | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | bpfman | bpfman | bpfman | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Cadence | cadence | cadence | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
+| CAIPE | caipe | caipe | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | Capsule | capsule | capsule | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Carina | carina | carina | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Cartography | cartography | cartography | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
@@ -266,6 +265,7 @@
 | llm-d | llm-d | llm-d | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Logging Operator | logging-operator | logging-operator | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | LoxiLB | loxilb | loxilb | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
+| MatrixHub | matrixhub | matrixhub | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Meshery | meshery | meshery | sandbox | incubating | incubating | sandbox | incubating | incubating |
 | MetalLB | metallb | metallb | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | ModelPack | modelpack | modelpack | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
@@ -320,6 +320,7 @@
 | urunc | urunc | urunc | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Velero | velero | velero | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Virtual Kubelet | virtualkubelet | virtualkubelet | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
+| vm-api | vm-api | - | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | VS Code Kubernetes Tools | vscodekubernetestools | vscodekubernetestools | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | WasmEdge Runtime | wasmedge-runtime | wasmedge-runtime | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | werf | werf | werf | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
@@ -333,10 +334,9 @@
 |---|---|---|---|---|---|---|---|---|
 | <QHTTPX> | - | - | forming | - | - | - | - | - |
 | agent-airlock | - | - | forming | - | - | - | - | - |
-| agentregistry | - | - | forming | - | - | - | - | - |
+| agentregistry | - | agentregistry | forming | sandbox | - | - | sandbox | - |
 | AIBrix | - | - | forming | - | - | - | - | - |
 | BLAFS | - | - | forming | - | - | - | - | - |
-| CAIPE | - | caipe | forming | sandbox | sandbox | sandbox | sandbox | - |
 | CNCF Toolbox | - | - | forming | - | - | - | - | - |
 | Conveyor CI | - | - | forming | - | - | - | - | - |
 | Cruise | - | - | forming | - | - | - | - | - |
@@ -350,7 +350,6 @@
 | Kmesh | - | kmesh | forming | sandbox | sandbox | sandbox | sandbox | sandbox |
 | ksctl | - | - | forming | - | - | - | - | - |
 | KubeRay | - | kuberay | forming | sandbox | sandbox | sandbox | sandbox | sandbox |
-| MatrixHub | - | matrixhub | forming | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Michelangelo | - | - | forming | - | - | - | - | - |
 | Modelplane | - | - | forming | - | - | - | - | - |
 | OpenShell | - | nvidia-openshell | forming | sandbox | sandbox | sandbox | sandbox | - |
@@ -362,44 +361,43 @@
 | ServiceRadar | - | - | forming | - | - | - | - | - |
 | Terrascan | - | - | forming | - | - | - | - | - |
 | Unbounded | - | - | forming | - | - | - | - | - |
-| vm-api | - | - | forming | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Zeish | - | - | forming | - | - | - | - | - |
 
 ## Archived
 
 | Project | [PCC Slug](./pcc_projects.yaml) | [Landscape Slug](https://github.com/cncf/landscape/blob/master/landscape.yml) | [PCC](./pcc_projects.yaml) | [Landscape](https://github.com/cncf/landscape/blob/master/landscape.yml) | [CLOMonitor](https://github.com/cncf/clomonitor/blob/main/data/cncf.yaml) | [Maintainers](https://github.com/cncf/foundation/blob/main/project-maintainers-.project.csv) | [DevStats](https://devstats.cncf.io/) | [Artwork](https://raw.githubusercontent.com/cncf/artwork/main/README.md) |
 |---|---|---|---|---|---|---|---|---|
-| Brigade | - | brigade | archived | archived | - | - | - | archived |
-| CNI-Genie | - | cni-genie | archived | archived | - | - | - | - |
-| Curiefense | - | curiefense | archived | archived | - | - | - | archived |
-| Curve | - | curve | archived | archived | - | - | - | archived |
-| Devstream | - | devstream | archived | archived | - | - | - | archived |
-| FabEdge | - | fabedge | archived | archived | - | - | - | archived |
-| Fonio | - | ingraind | archived | archived | - | - | - | archived |
-| Hexa | - | hexa | archived | archived | - | - | - | archived |
-| Keptn | - | keptn | archived | archived | - | - | - | archived |
-| Krator | - | krator | archived | archived | - | - | - | archived |
-| Krustlet | - | krustlet | archived | archived | - | - | - | archived |
-| KubeDL | - | kubedl | archived | archived | - | - | - | archived |
-| Merbridge | - | merbridge | archived | archived | - | - | - | archived |
-| Nocalhost | - | nocalhost | archived | archived | - | - | - | archived |
-| Open Service Mesh | - | OSM | archived | archived | - | - | - | archived |
-| OpenELB | - | openelb | archived | archived | - | - | - | archived |
-| OpenMetrics | - | openmetrics | archived | archived | - | - | - | archived |
-| OpenTracing | - | opentracing | archived | archived | - | - | - | archived |
-| Pravega | - | pravega | archived | archived | - | - | - | archived |
-| RKT | - | rkt | archived | archived | - | - | - | archived |
-| sealer | - | sealer | archived | archived | - | - | - | archived |
-| Service Mesh Interface | - | smi | archived | archived | - | - | - | archived |
-| skooner | - | k8dash | archived | archived | - | - | - | archived |
-| SuperEdge | - | superedge | archived | archived | - | - | - | archived |
-| Teller | - | teller | archived | archived | - | - | - | archived |
-| Vineyard | - | vineyard | archived | archived | - | - | - | archived |
-| Xline | - | xline | archived | archived | - | - | - | archived |
+| Brigade | brigade | brigade | archived | archived | - | - | - | archived |
+| CNI-Genie | cni-genie | cni-genie | archived | archived | - | - | - | - |
+| Curiefense | curiefense | curiefense | archived | archived | - | - | - | archived |
+| Curve | curve | curve | archived | archived | - | - | - | archived |
+| Devstream | devstream | devstream | archived | archived | - | - | - | archived |
+| FabEdge | fabedge | fabedge | archived | archived | - | - | - | archived |
+| Fonio | ingraind | ingraind | archived | archived | - | - | - | archived |
+| Hexa | hexa | hexa | archived | archived | - | - | - | archived |
+| Keptn | keptn | keptn | archived | archived | - | - | - | archived |
+| Krator | krator | krator | archived | archived | - | - | - | archived |
+| Krustlet | krustlet | krustlet | archived | archived | - | - | - | archived |
+| KubeDL | kubedl | kubedl | archived | archived | - | - | - | archived |
+| Merbridge | merbridge | merbridge | archived | archived | - | - | - | archived |
+| Nocalhost | nocalhost | nocalhost | archived | archived | - | - | - | archived |
+| Open Service Mesh | osm | OSM | archived | archived | - | - | - | archived |
+| OpenELB | openelb | openelb | archived | archived | - | - | - | archived |
+| OpenMetrics | openmetrics | openmetrics | archived | archived | - | - | - | archived |
+| OpenTracing | opentracing | opentracing | archived | archived | - | - | - | archived |
+| Pravega | pravega | pravega | archived | archived | - | - | - | archived |
+| RKT | rkt | rkt | archived | archived | - | - | - | archived |
+| sealer | sealer | sealer | archived | archived | - | - | - | archived |
+| Service Mesh Interface | smi | smi | archived | archived | - | - | - | archived |
+| skooner | k8dash | k8dash | archived | archived | - | - | - | archived |
+| SuperEdge | superedge | superedge | archived | archived | - | - | - | archived |
+| Teller | teller | teller | archived | archived | - | - | - | archived |
+| Vineyard | vineyard | vineyard | archived | archived | - | - | - | archived |
+| Xline | xline | xline | archived | archived | - | - | - | archived |
 
 ## Prospect
 
 | Project | [PCC Slug](./pcc_projects.yaml) | [Landscape Slug](https://github.com/cncf/landscape/blob/master/landscape.yml) | [PCC](./pcc_projects.yaml) | [Landscape](https://github.com/cncf/landscape/blob/master/landscape.yml) | [CLOMonitor](https://github.com/cncf/clomonitor/blob/main/data/cncf.yaml) | [Maintainers](https://github.com/cncf/foundation/blob/main/project-maintainers-.project.csv) | [DevStats](https://devstats.cncf.io/) | [Artwork](https://raw.githubusercontent.com/cncf/artwork/main/README.md) |
 |---|---|---|---|---|---|---|---|---|
-| Agent Sandbox | - | - | prospect | - | - | - | - | - |
+| Agent Sandbox | agent-sandbox | - | prospect | - | - | - | - | - |
 
