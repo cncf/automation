@@ -19,7 +19,7 @@ projects:
 - name: Cilium
   pcc_slug: cilium
   insights_slug_used: cilium
-  health_tier: Healthy
+  health_tier: Fair
   error: null
 - name: CloudEvents
   pcc_slug: cloudevents
@@ -174,7 +174,7 @@ projects:
 - name: Prometheus
   pcc_slug: prometheus
   insights_slug_used: prometheus
-  health_tier: Healthy
+  health_tier: Excellent
   error: null
 - name: Rook
   pcc_slug: rook
@@ -219,7 +219,7 @@ projects:
 - name: Chaos Mesh
   pcc_slug: ChaosMesh
   insights_slug_used: ChaosMesh
-  health_tier: Concerning
+  health_tier: Fair
   error: null
 - name: Cloud Custodian
   pcc_slug: c7n
@@ -289,12 +289,12 @@ projects:
 - name: Kserve
   pcc_slug: kserve
   insights_slug_used: kserve
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: Kubescape
   pcc_slug: kubescape
   insights_slug_used: kubescape
-  health_tier: Healthy
+  health_tier: Excellent
   error: null
 - name: KubeVela
   pcc_slug: kubevela
@@ -389,7 +389,7 @@ projects:
 - name: wasmCloud
   pcc_slug: wasmcloud
   insights_slug_used: wasmcloud
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: Aeraki Mesh
   pcc_slug: aerakimesh
@@ -524,7 +524,7 @@ projects:
 - name: Connect RPC
   pcc_slug: connect
   insights_slug_used: connect
-  health_tier: Excellent
+  health_tier: Healthy
   error: null
 - name: container2wasm
   pcc_slug: container2wasm
@@ -599,7 +599,7 @@ projects:
 - name: Headlamp
   pcc_slug: headlamp
   insights_slug_used: headlamp
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: Higress
   pcc_slug: higress
@@ -619,7 +619,7 @@ projects:
 - name: HwameiStor
   pcc_slug: hwameistor
   insights_slug_used: hwameistor
-  health_tier: Concerning
+  health_tier: Fair
   error: null
 - name: Hyperlight
   pcc_slug: hyperlight
@@ -649,7 +649,7 @@ projects:
 - name: k3s
   pcc_slug: k3s
   insights_slug_used: k3s
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: K8sGPT
   pcc_slug: k8sgpt
@@ -689,7 +689,7 @@ projects:
 - name: KCL
   pcc_slug: kcl
   insights_slug_used: kcl
-  health_tier: Concerning
+  health_tier: Fair
   error: null
 - name: kcp
   pcc_slug: kcp
@@ -704,7 +704,7 @@ projects:
 - name: Keylime
   pcc_slug: keylime
   insights_slug_used: keylime
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: kgateway
   pcc_slug: kgateway
@@ -754,7 +754,7 @@ projects:
 - name: kube-burner
   pcc_slug: kube-burner
   insights_slug_used: kube-burner
-  health_tier: Concerning
+  health_tier: Fair
   error: null
 - name: Kube-OVN
   pcc_slug: kube-ovn
@@ -804,7 +804,7 @@ projects:
 - name: Kubernetes AI Toolchain Operator (KAITO)
   pcc_slug: kaito
   insights_slug_used: kaito
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: KubeSlice
   pcc_slug: kubeslice
@@ -854,7 +854,7 @@ projects:
 - name: LoxiLB
   pcc_slug: loxilb
   insights_slug_used: loxilb
-  health_tier: Healthy
+  health_tier: Fair
   error: null
 - name: Meshery
   pcc_slug: meshery
@@ -929,7 +929,7 @@ projects:
 - name: OpenRL
   pcc_slug: openrl
   insights_slug_used: openrl
-  health_tier: Fair
+  health_tier: Excellent
   error: null
 - name: OpenTofu
   pcc_slug: opentf
@@ -1004,7 +1004,7 @@ projects:
 - name: Praxis
   pcc_slug: praxis
   insights_slug_used: praxis
-  health_tier: Excellent
+  health_tier: Healthy
   error: null
 - name: Radius
   pcc_slug: radius
@@ -1134,7 +1134,7 @@ projects:
 - name: WasmEdge Runtime
   pcc_slug: wasmedge-runtime
   insights_slug_used: wasmedge-runtime
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: werf
   pcc_slug: werf
@@ -1158,14 +1158,16 @@ projects:
   error: null
 - name: <QHTTPX>
   pcc_slug: null
-  insights_slug_used: qhttpx
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: agent-airlock
   pcc_slug: null
-  insights_slug_used: agent-airlock
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: agentregistry
   pcc_slug: null
   insights_slug_used: agentregistry
@@ -1173,14 +1175,16 @@ projects:
   error: null
 - name: AIBrix
   pcc_slug: null
-  insights_slug_used: aibrix
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: BLAFS
   pcc_slug: null
-  insights_slug_used: blafs
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: CAIPE
   pcc_slug: null
   insights_slug_used: caipe
@@ -1188,14 +1192,16 @@ projects:
   error: null
 - name: CNCF Toolbox
   pcc_slug: null
-  insights_slug_used: cncf-toolbox
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: Conveyor CI
   pcc_slug: null
-  insights_slug_used: conveyor-ci
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: Cruise
   pcc_slug: null
   insights_slug_used: cruise
@@ -1203,19 +1209,22 @@ projects:
   error: null
 - name: CubeCOS
   pcc_slug: null
-  insights_slug_used: cubecos
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: DevOps AI Toolkit
   pcc_slug: null
-  insights_slug_used: devops-ai-toolkit
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: Dexfile
   pcc_slug: null
-  insights_slug_used: dexfile
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: Gthulhu
   pcc_slug: null
   insights_slug_used: gthulhu
@@ -1244,7 +1253,7 @@ projects:
 - name: ksctl
   pcc_slug: null
   insights_slug_used: ksctl
-  health_tier: Fair
+  health_tier: Concerning
   error: null
 - name: KubeRay
   pcc_slug: null
@@ -1258,14 +1267,15 @@ projects:
   error: null
 - name: Michelangelo
   pcc_slug: null
-  insights_slug_used: michelangelo
-  health_tier: Unavailable
+  insights_slug_used: michelangelo-ai
+  health_tier: Fair
   error: null
 - name: Modelplane
   pcc_slug: null
-  insights_slug_used: modelplane
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: OpenShell
   pcc_slug: null
   insights_slug_used: openshell
@@ -1279,19 +1289,22 @@ projects:
   http_status_last: 404
 - name: RollingZero
   pcc_slug: null
-  insights_slug_used: rollingzero
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: SecureBuild
   pcc_slug: null
-  insights_slug_used: securebuild
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: SemaMesh
   pcc_slug: null
-  insights_slug_used: semamesh
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: Sermant
   pcc_slug: null
   insights_slug_used: sermant
@@ -1304,14 +1317,16 @@ projects:
   error: null
 - name: Terrascan
   pcc_slug: null
-  insights_slug_used: terrascan
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: Unbounded
   pcc_slug: null
-  insights_slug_used: unbounded
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: vm-api
   pcc_slug: null
   insights_slug_used: vm-api
@@ -1319,14 +1334,16 @@ projects:
   error: null
 - name: Zeish
   pcc_slug: null
-  insights_slug_used: zeish
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: Agent Sandbox
   pcc_slug: null
-  insights_slug_used: agent-sandbox
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: Brigade
   pcc_slug: null
   insights_slug_used: brigade
@@ -1340,9 +1357,10 @@ projects:
   http_status_last: 404
 - name: CNCF Standards & Specifications
   pcc_slug: null
-  insights_slug_used: cncf-standards-specifications
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: CNI-Genie
   pcc_slug: null
   insights_slug_used: cni-genie
@@ -1360,9 +1378,10 @@ projects:
   error: null
 - name: deploy-sh
   pcc_slug: null
-  insights_slug_used: deploy-sh
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: Devstream
   pcc_slug: null
   insights_slug_used: devstream
@@ -1370,9 +1389,10 @@ projects:
   error: null
 - name: EGo
   pcc_slug: null
-  insights_slug_used: ego
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: FabEdge
   pcc_slug: null
   insights_slug_used: fabedge
@@ -1390,19 +1410,22 @@ projects:
   error: null
 - name: IO Flow
   pcc_slug: null
-  insights_slug_used: io-flow
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: joylive-agent
   pcc_slug: null
-  insights_slug_used: joylive-agent
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: Kepimetheus
   pcc_slug: null
-  insights_slug_used: kepimetheus
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: Keptn
   pcc_slug: null
   insights_slug_used: keptn
@@ -1430,9 +1453,10 @@ projects:
   error: null
 - name: KSail
   pcc_slug: null
-  insights_slug_used: ksail
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: KubeDL
   pcc_slug: null
   insights_slug_used: kubedl
@@ -1495,9 +1519,10 @@ projects:
   error: null
 - name: rainforest
   pcc_slug: null
-  insights_slug_used: rainforest
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: RKT
   pcc_slug: null
   insights_slug_used: rkt
@@ -1515,9 +1540,10 @@ projects:
   error: null
 - name: Silver Surfer
   pcc_slug: null
-  insights_slug_used: silver-surfer
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: skooner
   pcc_slug: null
   insights_slug_used: k8dash
@@ -1556,9 +1582,10 @@ projects:
   error: null
 - name: Wasm Mock Server
   pcc_slug: null
-  insights_slug_used: wasm-mock-server
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: Xline
   pcc_slug: null
   insights_slug_used: xline
@@ -1566,6 +1593,7 @@ projects:
   error: null
 - name: Yoke
   pcc_slug: null
-  insights_slug_used: yoke
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404

@@ -12,7 +12,6 @@
 
 | Project | PCC Status | [Insights Health](../datasources/lfx_insights_health.yaml) |
 |---|---|---|
-| Chaos Mesh | incubating | Concerning |
 | LitmusChaos | incubating | Concerning |
 | Operator Framework | incubating | Unavailable |
 
@@ -25,12 +24,9 @@
 | Carina | sandbox | Concerning |
 | Copa | sandbox | Concerning |
 | Curvine | sandbox | Unavailable |
-| HwameiStor | sandbox | Concerning |
 | Inclavare Containers | sandbox | Concerning |
 | K8sGPT | sandbox | Concerning |
 | K8up | sandbox | Concerning |
-| KCL | sandbox | Concerning |
-| kube-burner | sandbox | Concerning |
 | KubeSlice | sandbox | Concerning |
 | Open Policy Registry (OPCR) | sandbox | Critical |
 | OpenFunction | sandbox | Concerning |
@@ -54,7 +50,7 @@
 | Argo | graduated | Healthy |
 | Buildpacks | graduated | Healthy |
 | cert-manager | graduated | Healthy |
-| Cilium | graduated | Healthy |
+| Cilium | graduated | Fair |
 | CloudEvents | graduated | Fair |
 | Containerd | graduated | Healthy |
 | CoreDNS | graduated | Concerning |
@@ -85,7 +81,7 @@
 | NATS | graduated | Healthy |
 | Open Policy Agent | graduated | Fair |
 | OpenTelemetry | graduated | Excellent |
-| Prometheus | graduated | Healthy |
+| Prometheus | graduated | Excellent |
 | Rook | graduated | Healthy |
 | SPIFFE | graduated | Fair |
 | SPIRE | graduated | Unavailable |
@@ -99,7 +95,7 @@
 |---|---|---|
 | Artifact Hub | incubating | Healthy |
 | Backstage | incubating | Healthy |
-| Chaos Mesh | incubating | Concerning |
+| Chaos Mesh | incubating | Fair |
 | Cloud Custodian | incubating | Fair |
 | CloudNativePG | incubating | Excellent |
 | CNI | incubating | Fair |
@@ -113,8 +109,8 @@
 | HAMi | incubating | Fair |
 | k8gb | incubating | Healthy |
 | Keycloak | incubating | Healthy |
-| Kserve | incubating | Fair |
-| Kubescape | incubating | Healthy |
+| Kserve | incubating | Healthy |
+| Kubescape | incubating | Excellent |
 | KubeVela | incubating | Fair |
 | Lima | incubating | Healthy |
 | LitmusChaos | incubating | Concerning |
@@ -133,7 +129,7 @@
 | Tekton | incubating | Healthy |
 | Thanos | incubating | Fair |
 | Volcano | incubating | Fair |
-| wasmCloud | incubating | Fair |
+| wasmCloud | incubating | Healthy |
 
 ## Sandbox
 
@@ -165,7 +161,7 @@
 | Clusterpedia | sandbox | Fair |
 | CoHDI | sandbox | Healthy |
 | composefs | sandbox | Fair |
-| Connect RPC | sandbox | Excellent |
+| Connect RPC | sandbox | Healthy |
 | container2wasm | sandbox | Fair |
 | ContainerSSH | sandbox | Healthy |
 | Copa | sandbox | Concerning |
@@ -180,17 +176,17 @@
 | easegress | sandbox | Fair |
 | Eraser | sandbox | Healthy |
 | External Secrets Operator | sandbox | Healthy |
-| Headlamp | sandbox | Fair |
+| Headlamp | sandbox | Healthy |
 | Higress | sandbox | Fair |
 | Hive Commons | sandbox | Healthy |
 | HolmesGPT | sandbox | Healthy |
-| HwameiStor | sandbox | Concerning |
+| HwameiStor | sandbox | Fair |
 | Hyperlight | sandbox | Healthy |
 | Inclavare Containers | sandbox | Concerning |
 | Inspektor Gadget | sandbox | Fair |
 | interLink | sandbox | Fair |
 | k0s | sandbox | Healthy |
-| k3s | sandbox | Fair |
+| k3s | sandbox | Healthy |
 | K8sGPT | sandbox | Concerning |
 | K8up | sandbox | Concerning |
 | kagent | sandbox | Fair |
@@ -198,10 +194,10 @@
 | Kairos | sandbox | Healthy |
 | Kanister | sandbox | Fair |
 | kbind | sandbox | Excellent |
-| KCL | sandbox | Concerning |
+| KCL | sandbox | Fair |
 | kcp | sandbox | Fair |
 | Kepler | sandbox | Healthy |
-| Keylime | sandbox | Fair |
+| Keylime | sandbox | Healthy |
 | kgateway | sandbox | Healthy |
 | KitOps | sandbox | Healthy |
 | ko | sandbox | Healthy |
@@ -211,7 +207,7 @@
 | krkn | sandbox | Fair |
 | Kuadrant | sandbox | Healthy |
 | Kuasar | sandbox | Fair |
-| kube-burner | sandbox | Concerning |
+| kube-burner | sandbox | Fair |
 | Kube-OVN | sandbox | Healthy |
 | kube-rs | sandbox | Healthy |
 | kube-vip | sandbox | Fair |
@@ -221,7 +217,7 @@
 | KubeElasti | sandbox | Excellent |
 | KubeFleet | sandbox | Healthy |
 | Kuberhealthy | sandbox | Fair |
-| Kubernetes AI Toolchain Operator (KAITO) | sandbox | Fair |
+| Kubernetes AI Toolchain Operator (KAITO) | sandbox | Healthy |
 | KubeSlice | sandbox | Concerning |
 | KubeStellar | sandbox | Healthy |
 | Kubewarden | sandbox | Healthy |
@@ -231,7 +227,7 @@
 | KusionStack | sandbox | Fair |
 | llm-d | sandbox | Healthy |
 | Logging Operator | sandbox | Fair |
-| LoxiLB | sandbox | Healthy |
+| LoxiLB | sandbox | Fair |
 | Meshery | sandbox | Healthy |
 | MetalLB | sandbox | Healthy |
 | ModelPack | sandbox | Fair |
@@ -246,7 +242,7 @@
 | OpenFunction | sandbox | Concerning |
 | openGemini | sandbox | Concerning |
 | OpenGitOps | sandbox | Fair |
-| OpenRL | sandbox | Fair |
+| OpenRL | sandbox | Excellent |
 | OpenTofu | sandbox | Excellent |
 | ORAS (OCI Registry as Storage) | sandbox | Excellent |
 | OSCAL Compass | sandbox | Fair |
@@ -261,7 +257,7 @@
 | Podman Container Tools | sandbox | Excellent |
 | Podman Desktop | sandbox | Healthy |
 | Porter | sandbox | Fair |
-| Praxis | sandbox | Excellent |
+| Praxis | sandbox | Healthy |
 | Radius | sandbox | Excellent |
 | Ratify | sandbox | Concerning |
 | Runme Notebooks | sandbox | Fair |
@@ -287,7 +283,7 @@
 | Velero | sandbox | Excellent |
 | Virtual Kubelet | sandbox | Concerning |
 | VS Code Kubernetes Tools | sandbox | Fair |
-| WasmEdge Runtime | sandbox | Fair |
+| WasmEdge Runtime | sandbox | Healthy |
 | werf | sandbox | Fair |
 | xRegistry | sandbox | Fair |
 | Youki | sandbox | Healthy |
@@ -297,39 +293,39 @@
 
 | Project | PCC Status | [Insights Health](../datasources/lfx_insights_health.yaml) |
 |---|---|---|
-| <QHTTPX> | forming | Unavailable |
-| agent-airlock | forming | Unavailable |
+| <QHTTPX> | forming | - |
+| agent-airlock | forming | - |
 | agentregistry | forming | Fair |
-| AIBrix | forming | Unavailable |
-| BLAFS | forming | Unavailable |
+| AIBrix | forming | - |
+| BLAFS | forming | - |
 | CAIPE | forming | Fair |
-| CNCF Toolbox | forming | Unavailable |
-| Conveyor CI | forming | Unavailable |
+| CNCF Toolbox | forming | - |
+| Conveyor CI | forming | - |
 | Cruise | forming | Fair |
-| CubeCOS | forming | Unavailable |
-| DevOps AI Toolkit | forming | Unavailable |
-| Dexfile | forming | Unavailable |
+| CubeCOS | forming | - |
+| DevOps AI Toolkit | forming | - |
+| Dexfile | forming | - |
 | Gthulhu | forming | Excellent |
 | gVisor | forming | Healthy |
 | Inference Gateway | forming | Healthy |
 | K2s | forming | Healthy |
 | Kmesh | forming | Fair |
-| ksctl | forming | Fair |
+| ksctl | forming | Concerning |
 | KubeRay | forming | Healthy |
 | MatrixHub | forming | Fair |
-| Michelangelo | forming | Unavailable |
-| Modelplane | forming | Unavailable |
+| Michelangelo | forming | Fair |
+| Modelplane | forming | - |
 | OpenShell | forming | Concerning |
 | OptiFlow (AI‑OrchestrateX) | forming | - |
-| RollingZero | forming | Unavailable |
-| SecureBuild | forming | Unavailable |
-| SemaMesh | forming | Unavailable |
+| RollingZero | forming | - |
+| SecureBuild | forming | - |
+| SemaMesh | forming | - |
 | Sermant | forming | Concerning |
 | ServiceRadar | forming | Fair |
-| Terrascan | forming | Unavailable |
-| Unbounded | forming | Unavailable |
+| Terrascan | forming | - |
+| Unbounded | forming | - |
 | vm-api | forming | Fair |
-| Zeish | forming | Unavailable |
+| Zeish | forming | - |
 
 ## Archived
 
@@ -367,5 +363,5 @@
 
 | Project | PCC Status | [Insights Health](../datasources/lfx_insights_health.yaml) |
 |---|---|---|
-| Agent Sandbox | prospect | Unavailable |
+| Agent Sandbox | prospect | - |
 
