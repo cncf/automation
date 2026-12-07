@@ -266,6 +266,15 @@ packer {
 		log.Fatalf("Failed to patch install-python.sh: %v", err)
 	}
 
+	// Kotlin 2.5.0 ships kotlin-compiler-graalvm-native-image-windows-*.zip, which also matches upstream's URL filter;
+	// mirrors upstream main (actions/runner-images#15451) until a release tarball carries the fix
+	kotlinScript := baseDir + "/images/ubuntu/scripts/build/install-kotlin.sh"
+	if err := replaceInFileRegex(kotlinScript, map[*regexp.Regexp]string{
+		regexp.MustCompile(`contains\(\\"kotlin-compiler\\"\) and endswith\(\\"\.zip\\"\)`): `test(\"/kotlin-compiler-[0-9][0-9.]*zip$$\")`,
+	}); err != nil {
+		log.Fatalf("Failed to patch install-kotlin.sh: %v", err)
+	}
+
 	command := exec.Command("packer", "build", "-var", "architecture=arm64", newFile)
 
 	command.Stdout = os.Stdout

@@ -178,6 +178,9 @@ func run(cmd *cobra.Command, argv []string) error {
 	// pipx 1.17.11 needs packaging>=26.3 but resolute's Debian-owned packaging 26.0 can't be replaced by pip;
 	// mirrors upstream main (actions/runner-images#14839) until a 26.04 release tarball carries the pin
 	updatePackerConfig(baseDir, "/images/ubuntu/scripts/build/install-python.sh", `(?m)python3 -m pip install pipx$`, `python3 -m pip install "pipx==1.17.10"`)
+	// Kotlin 2.5.0 ships kotlin-compiler-graalvm-native-image-windows-*.zip, which also matches upstream's URL filter;
+	// mirrors upstream main (actions/runner-images#15451) until a release tarball carries the fix
+	updatePackerConfig(baseDir, "/images/ubuntu/scripts/build/install-kotlin.sh", `contains\(\\"kotlin-compiler\\"\) and endswith\(\\"\.zip\\"\)`, `test(\"/kotlin-compiler-[0-9][0-9.]*zip$$\")`)
 	// PSGallery via PowerShellGet v2 (PackageManagement/NuGet provider) fails intermittently with
 	// "Source Location ... is not valid"; switch every download to PSResourceGet, which ships with pwsh 7.4+
 	psModules := "/images/ubuntu/scripts/build/Install-PowerShellModules.ps1"
