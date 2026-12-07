@@ -1,4 +1,4 @@
-source: LFX PCC project-service
+source: LFX V2 Query Service
 foundation_id: a0941000002wBz4AAE
 categories:
   Graduated:
@@ -138,10 +138,10 @@ categories:
     slug: karmada
     category: Graduated
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/karmada-io/karmada
   - name: KEDA
-    slug: KEDA
+    slug: keda
     category: Graduated
     status: Active
     project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/keda.svg
@@ -262,7 +262,7 @@ categories:
     project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/backstage.svg
     repository_url: https://github.com/backstage
   - name: Chaos Mesh
-    slug: ChaosMesh
+    slug: chaosmesh
     category: Incubating
     status: Active
     project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/chaosmesh.svg
@@ -460,7 +460,7 @@ categories:
     project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/thanos.svg
     repository_url: https://github.com/thanos-io/thanos
   - name: Volcano
-    slug: Volcano
+    slug: volcano
     category: Incubating
     status: Active
     project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/volcano.svg
@@ -488,7 +488,7 @@ categories:
     slug: agones
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/agones-dev
   - name: AI Runway
     slug: ai-runway
@@ -539,7 +539,7 @@ categories:
     project_logo: https://lfx-cdn-prod.s3.us-east-1.amazonaws.com/project-artifacts/bank-vaults/bank-vaults-logo.svg?v=1770166376998
     repository_url: https://github.com/bank-vaults/bank-vaults
   - name: BFE
-    slug: BFE
+    slug: bfe
     category: Sandbox
     status: Active
     project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/bfe.svg
@@ -548,7 +548,7 @@ categories:
     slug: bootc
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/containers/bootc
   - name: bpfman
     slug: bpfman
@@ -562,6 +562,12 @@ categories:
     status: Active
     project_logo: https://lfx-cdn-prod.s3.us-east-1.amazonaws.com/project-artifacts/cadence/cadence-logo.svg?v=1759338961980
     repository_url: https://github.com/cadence-workflow
+  - name: CAIPE
+    slug: caipe
+    category: Sandbox
+    status: Active
+    project_logo: https://lfx-cdn-prod.s3.us-east-1.amazonaws.com/project-artifacts/caipe/caipe-logo.svg?v=1796213677467
+    repository_url: https://github.com/caipe-io
   - name: Capsule
     slug: capsule
     category: Sandbox
@@ -620,25 +626,25 @@ categories:
     slug: cohdi
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/CoHDI
   - name: composefs
     slug: composefs
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/containers/composefs
   - name: Connect RPC
     slug: connect
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/connectrpc
   - name: container2wasm
     slug: container2wasm
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/container2wasm/container2wasm
   - name: ContainerSSH
     slug: containerssh
@@ -656,7 +662,7 @@ categories:
     slug: cozystack
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/aenix-io/cozystack/
   - name: Curvine
     slug: curvine
@@ -680,7 +686,7 @@ categories:
     slug: devspace
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/loft-sh/devspace
   - name: Dex
     slug: dex
@@ -716,7 +722,7 @@ categories:
     slug: externalsecretsoperator
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/external-secrets/external-secrets
   - name: Headlamp
     slug: headlamp
@@ -728,7 +734,7 @@ categories:
     slug: higress
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/higress-group
   - name: Hive Commons
     slug: hive-commons
@@ -740,7 +746,7 @@ categories:
     slug: holmesgpt
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/holmesgpt/
   - name: HwameiStor
     slug: hwameistor
@@ -806,7 +812,7 @@ categories:
     slug: kai-scheduler
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/kai-scheduler/
   - name: Kairos
     slug: kairos
@@ -818,13 +824,13 @@ categories:
     slug: kanister
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/kanisterio/kanister
   - name: kbind
     slug: kbind
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/kbind-dev
   - name: KCL
     slug: kcl
@@ -866,7 +872,7 @@ categories:
     slug: ko
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/ko-build/ko
   - name: Konveyor
     slug: konveyor
@@ -878,7 +884,7 @@ categories:
     slug: koordinator
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/koordinator-sh
   - name: kpt
     slug: kpt
@@ -896,7 +902,7 @@ categories:
     slug: kuadrant
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/Kuadrant
   - name: Kuasar
     slug: kuasar
@@ -932,7 +938,7 @@ categories:
     slug: kubean
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/kubean-io/kubean
   - name: KubeArmor
     slug: kubearmor
@@ -950,13 +956,13 @@ categories:
     slug: kubeelasti
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/KubeElasti/KubeElasti
   - name: KubeFleet
     slug: kubefleet
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/kubefleet-dev/
   - name: Kuberhealthy
     slug: kuberhealthy
@@ -974,7 +980,7 @@ categories:
     slug: kubeslice
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/kubeslice/kubeslice
   - name: KubeStellar
     slug: kubestellar
@@ -1028,8 +1034,14 @@ categories:
     slug: loxilb
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/loxilb-io/loxilb
+  - name: MatrixHub
+    slug: matrixhub
+    category: Sandbox
+    status: Active
+    project_logo: https://lfx-cdn-prod.s3.us-east-1.amazonaws.com/project-artifacts/matrixhub/matrixhub-logo.svg?v=1796215784767
+    repository_url: https://github.com/matrixhub-ai/matrixhub
   - name: Meshery
     slug: meshery
     category: Sandbox
@@ -1040,13 +1052,13 @@ categories:
     slug: metallb
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/metallb/metallb
   - name: ModelPack
     slug: modelpack
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/CloudNativeAI/model-spec
   - name: Network Service Mesh
     slug: nsm
@@ -1106,7 +1118,7 @@ categories:
     slug: opengemini
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/openGemini
   - name: OpenGitOps
     slug: gitops-wg
@@ -1118,7 +1130,7 @@ categories:
     slug: openrl
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/openrl-dev/openrl
   - name: OpenTofu
     slug: opentf
@@ -1208,7 +1220,7 @@ categories:
     slug: praxis
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/praxis-proxy/praxis
   - name: Radius
     slug: radius
@@ -1232,7 +1244,7 @@ categories:
     slug: schema-driven-configuration
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/sdcio
   - name: SchemaHero
     slug: schemahero
@@ -1244,7 +1256,7 @@ categories:
     slug: score
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://score.dev
   - name: Serverless Devs
     slug: serverlessdevs
@@ -1268,7 +1280,7 @@ categories:
     slug: slimfaas
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/AxaFrance/SlimFaas
   - name: SlimToolkit
     slug: slimtoolkit
@@ -1280,7 +1292,7 @@ categories:
     slug: sops
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/mozilla/sops
   - name: Spiderpool
     slug: spiderpool
@@ -1354,11 +1366,17 @@ categories:
     status: Active
     project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/virtualkubelet.svg
     repository_url: https://github.com/virtual-kubelet
+  - name: vm-api
+    slug: vm-api
+    category: Sandbox
+    status: Active
+    project_logo: https://lfx-cdn-prod.s3.us-east-1.amazonaws.com/project-artifacts/vm-api/vm-api-logo.svg?v=1795469906289
+    repository_url: https://github.com/vm-api
   - name: VS Code Kubernetes Tools
     slug: vscodekubernetestools
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/Azure/vscode-kubernetes-tools
   - name: WasmEdge Runtime
     slug: wasmedge-runtime
@@ -1382,7 +1400,7 @@ categories:
     slug: youki
     category: Sandbox
     status: Active
-    project_logo: null
+    project_logo: ''
     repository_url: https://github.com/containers/youki
   - name: zot
     slug: zot
@@ -1393,55 +1411,51 @@ categories:
 forming_projects:
 - name: <QHTTPX>
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/Quantam-Open-Source/QHTTPX
 - name: agent-airlock
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/sattyamjjain/agent-airlock
 - name: agentregistry
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/agentregistry-dev/agentregistry
 - name: AIBrix
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/vllm-project/aibrix
 - name: BLAFS
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/negativa-ai/BLAFS
-- name: CAIPE
-  status: Formation - Exploratory
-  project_logo: null
-  repository_url: https://github.com/caipe-io
 - name: CNCF Toolbox
   status: Formation - Exploratory
-  project_logo: null
-  repository_url: null
+  project_logo: ''
+  repository_url: ''
 - name: Conveyor CI
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/open-ug/conveyor
 - name: Cruise
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/cruise-org
 - name: CubeCOS
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/bigstack-oss/cubecos
 - name: DevOps AI Toolkit
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/vfarcic/dot-ai
 - name: Dexfile
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/dexnore
 - name: Gthulhu
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/Gthulhu
 - name: gVisor
   status: Formation - Exploratory
@@ -1449,35 +1463,31 @@ forming_projects:
   repository_url: https://github.com/gvisor
 - name: Inference Gateway
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/inference-gateway/inference-gateway
 - name: K2s
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/k2s-project/
 - name: Kmesh
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/kmesh-net/kmesh
 - name: ksctl
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/ksctl
 - name: KubeRay
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/ray-project/kuberay
-- name: MatrixHub
-  status: Formation - Exploratory
-  project_logo: null
-  repository_url: https://github.com/matrixhub-ai/matrixhub
 - name: Michelangelo
   status: Formation - Exploratory
-  project_logo: null
-  repository_url: null
+  project_logo: ''
+  repository_url: ''
 - name: Modelplane
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/modelplaneai/modelplane
 - name: OpenShell
   status: Formation - Exploratory
@@ -1485,287 +1495,206 @@ forming_projects:
   repository_url: https://github.com/ai-openshell
 - name: OptiFlow (AI‑OrchestrateX)
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/sunil006-lab
 - name: RollingZero
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/OmniTrustILM/ilm
 - name: SecureBuild
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/securebuildhq
 - name: SemaMesh
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/semamesh/
 - name: Sermant
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/sermant-io/Sermant
 - name: ServiceRadar
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/carverauto/serviceradar
 - name: Terrascan
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/tenable/terrascan
 - name: Unbounded
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/Azure/unbounded
-- name: vm-api
-  status: Formation - Exploratory
-  project_logo: https://lfx-cdn-prod.s3.us-east-1.amazonaws.com/project-artifacts/vm-api/vm-api-logo.svg?v=1795469906289
-  repository_url: github.com/vm-api
 - name: Zeish
   status: Formation - Exploratory
-  project_logo: null
+  project_logo: ''
   repository_url: https://github.com/spinupdev/depot
 archived_projects:
 - name: Agent Sandbox
+  slug: agent-sandbox
+  category: ''
   status: Prospect
-  category: null
   project_logo: https://lfx-cdn-prod.s3.us-east-1.amazonaws.com/project-artifacts/agent-sandbox/agent-sandbox_ProjectLogo.svg?v=1787157036232
   repository_url: https://github.com/kubernetes-sigs/agent-sandbox
 - name: Brigade
-  status: Archived
+  slug: brigade
   category: Sandbox
+  status: Archived
   project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/brigade.svg
   repository_url: https://github.com/brigadecore/brigade
-- name: Cluster API Provider for CloudStack(CAPC)
-  status: Formation - Disengaged
-  category: null
-  project_logo: null
-  repository_url: https://github.com/aws/cluster-api-provider-cloudstack
-- name: CNCF Standards & Specifications
-  status: Formation - Disengaged
-  category: null
-  project_logo: null
-  repository_url: null
 - name: CNI-Genie
-  status: Archived
+  slug: cni-genie
   category: Archived
+  status: Archived
   project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/cni-genie.svg
   repository_url: https://github.com/CNI-Genie
 - name: Curiefense
-  status: Archived
+  slug: curiefense
   category: Sandbox
-  project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/curiefense.svg
-  repository_url: null
-- name: Curve
   status: Archived
+  project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/curiefense.svg
+  repository_url: ''
+- name: Curve
+  slug: curve
   category: Archived
+  status: Archived
   project_logo: https://lfx-cdn-prod.s3.us-east-1.amazonaws.com/project-artifacts/curve/curve-logo.svg?v=1709653300044
   repository_url: https://github.com/opencurve/curve
-- name: deploy-sh
-  status: Formation - Disengaged
-  category: Sandbox
-  project_logo: null
-  repository_url: https://github.com/SamuelMarks/deploy-sh
 - name: Devstream
-  status: Archived
+  slug: devstream
   category: Archived
+  status: Archived
   project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/devstream.svg
   repository_url: https://github.com/devstream-io/devstream
-- name: EGo
-  status: Formation - Disengaged
-  category: null
-  project_logo: null
-  repository_url: https://github.com/edgelesssys/ego
 - name: FabEdge
-  status: Archived
+  slug: fabedge
   category: Archived
+  status: Archived
   project_logo: https://lfx-cdn-prod.s3.us-east-1.amazonaws.com/project-artifacts/fabedge/fabedge-logo.svg?v=1708621005255
   repository_url: https://github.com/FabEdge/fabedge/
 - name: Fonio
-  status: Archived
+  slug: ingraind
   category: Sandbox
-  project_logo: null
+  status: Archived
+  project_logo: ''
   repository_url: https://github.com/foniod/foniod
 - name: Hexa
-  status: Archived
+  slug: hexa
   category: Archived
+  status: Archived
   project_logo: https://lfx-cdn-prod.s3.us-east-1.amazonaws.com/project-artifacts/hexa/hexa-logo.svg?v=1708621268755
   repository_url: https://github.com/hexa-org
-- name: IO Flow
-  status: Formation - Disengaged
-  category: null
-  project_logo: null
-  repository_url: null
-- name: joylive-agent
-  status: Formation - Disengaged
-  category: Sandbox
-  project_logo: null
-  repository_url: https://github.com/jd-opensource/joylive-agent
-- name: Kepimetheus
-  status: Formation - Disengaged
-  category: Sandbox
-  project_logo: null
-  repository_url: https://github.com/kepimetheus
 - name: Keptn
-  status: Archived
+  slug: keptn
   category: Archived
+  status: Archived
   project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/keptn.svg
   repository_url: https://github.com/keptn/keptn
-- name: Ketch
-  status: Formation - Disengaged
-  category: null
-  project_logo: null
-  repository_url: https://github.com/theketchio/ketch
-- name: KLTS
-  status: Formation - Disengaged
-  category: null
-  project_logo: null
-  repository_url: https://github.com/klts-io
 - name: Krator
-  status: Archived
+  slug: krator
   category: Sandbox
+  status: Archived
   project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/Krator.svg
   repository_url: https://github.com/krator-rs/krator
 - name: Krustlet
-  status: Archived
+  slug: krustlet
   category: Archived
+  status: Archived
   project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/Krustlet.svg
-  repository_url: null
-- name: KSail
-  status: Formation - Disengaged
-  category: Sandbox
-  project_logo: null
-  repository_url: https://github.com/devantler/ksail
+  repository_url: ''
 - name: KubeDL
-  status: Archived
+  slug: kubedl
   category: Archived
+  status: Archived
   project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/KubeDL.svg
   repository_url: https://github.com/kubedl-io
-- name: Lagoon
-  status: Formation - Disengaged
-  category: null
-  project_logo: null
-  repository_url: https://www.github.com/uselagoon/lagoon
-- name: MarbleRun
-  status: Formation - Disengaged
-  category: null
-  project_logo: null
-  repository_url: https://github.com/edgelesssys/marblerun
-- name: Matos
-  status: Formation - Disengaged
-  category: null
-  project_logo: null
-  repository_url: https://github.com/cloudmatos/matos
 - name: Merbridge
-  status: Archived
+  slug: merbridge
   category: Archived
+  status: Archived
   project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/merbridge.svg
   repository_url: https://github.com/merbridge/merbridge
 - name: Nocalhost
-  status: Archived
+  slug: nocalhost
   category: Archived
+  status: Archived
   project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/nocalhost.svg
   repository_url: https://github.com/nocalhost/nocalhost
 - name: Open Service Mesh
-  status: Archived
+  slug: osm
   category: Sandbox
+  status: Archived
   project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/osm.svg
   repository_url: https://github.com/openservicemesh/osm
 - name: OpenELB
-  status: Archived
+  slug: openelb
   category: Archived
-  project_logo: null
+  status: Archived
+  project_logo: ''
   repository_url: https://github.com/kubesphere/openelb
 - name: OpenMetrics
-  status: Archived
+  slug: openmetrics
   category: Incubating
-  project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/openmetrics.svg
-  repository_url: null
-- name: OpenTracing
   status: Archived
+  project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/openmetrics.svg
+  repository_url: ''
+- name: OpenTracing
+  slug: opentracing
   category: Archived
+  status: Archived
   project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/opentracing.svg
   repository_url: https://github.com/opentracing
-- name: pallet
-  status: Formation - Disengaged
-  category: null
-  project_logo: null
-  repository_url: https://github.com/ciena/pallet
 - name: Pravega
-  status: Archived
+  slug: pravega
   category: Sandbox
+  status: Archived
   project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/pravega.svg
   repository_url: https://github.com/pravega/pravega
-- name: rainforest
-  status: Formation - Disengaged
-  category: null
-  project_logo: null
-  repository_url: null
 - name: RKT
-  status: Archived
+  slug: rkt
   category: Archived
+  status: Archived
   project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/rkt.svg
   repository_url: https://github.com/rkt/rkt/
 - name: sealer
-  status: Archived
+  slug: sealer
   category: Archived
-  project_logo: null
+  status: Archived
+  project_logo: ''
   repository_url: https://github.com/alibaba/sealer
 - name: Service Mesh Interface
-  status: Archived
+  slug: smi
   category: Sandbox
+  status: Archived
   project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/smi.svg
-  repository_url: null
-- name: Silver Surfer
-  status: Formation - Disengaged
-  category: null
-  project_logo: null
-  repository_url: null
+  repository_url: ''
 - name: skooner
-  status: Archived
+  slug: k8dash
   category: Archived
+  status: Archived
   project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/k8dash.svg
-  repository_url: null
+  repository_url: ''
 - name: SuperEdge
-  status: Archived
+  slug: superedge
   category: Archived
-  project_logo: null
+  status: Archived
+  project_logo: ''
   repository_url: https://github.com/superedge
-- name: Tarian
-  status: Formation - Disengaged
-  category: null
-  project_logo: null
-  repository_url: https://github.com/kube-tarian/tarian
 - name: Teller
-  status: Archived
+  slug: teller
   category: Archived
+  status: Archived
   project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/teller.svg
   repository_url: https://github.com/SpectralOps/teller
-- name: test
-  status: Formation - Disengaged
-  category: Sandbox
-  project_logo: null
-  repository_url: null
-- name: Turnbuckle
-  status: Formation - Disengaged
-  category: null
-  project_logo: null
-  repository_url: https://github.com/ciena/turnbuckle
 - name: Vineyard
-  status: Archived
+  slug: vineyard
   category: Archived
+  status: Archived
   project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/vineyard.svg
   repository_url: https://github.com/v6d-io/
-- name: Wasm Mock Server
-  status: Formation - Disengaged
-  category: null
-  project_logo: null
-  repository_url: null
 - name: Xline
-  status: Archived
+  slug: xline
   category: Archived
+  status: Archived
   project_logo: https://lf-master-project-logos-prod.s3.us-east-2.amazonaws.com/xline.svg
   repository_url: https://github.com/xline-kv/Xline
-- name: Yoke
-  status: Formation - Disengaged
-  category: Sandbox
-  project_logo: null
-  repository_url: https://github.com/yokecd
