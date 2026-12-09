@@ -309,7 +309,7 @@ spec:
           value: unix:///var/run/docker.sock
         - name: RUNNER_WAIT_FOR_DOCKER_IN_SECONDS
           value: "120"
-        image: ghcr.io/cncf/external-gha-runner:noble@sha256:8535fab665953bfc0c92f518ebd7c5ef438791ce0b7d3129bfe8cb2d1cc531c7
+        image: ghcr.io/cncf/external-gha-runner:noble@sha256:96a4572d382a6656b25f0dfdf7c63eece02c1ac072f01c2e39e7911721c0ddc5
         name: runner
         resources:
           limits:
@@ -412,7 +412,7 @@ spec:
         - /home/runner/tmpDir/
         command:
         - cp
-        image: ghcr.io/cncf/external-gha-runner:noble@sha256:8535fab665953bfc0c92f518ebd7c5ef438791ce0b7d3129bfe8cb2d1cc531c7
+        image: ghcr.io/cncf/external-gha-runner:noble@sha256:96a4572d382a6656b25f0dfdf7c63eece02c1ac072f01c2e39e7911721c0ddc5
         name: init-dind-externals
         volumeMounts:
         - mountPath: /home/runner/tmpDir
