@@ -68,6 +68,7 @@ RUN apt update -y \
             wget \
             gnupg \
             python3-pip \
+            python3-venv \
             locales \
             make \
             eatmydata \
