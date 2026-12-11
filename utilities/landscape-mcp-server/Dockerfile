@@ -4,7 +4,7 @@
 #   binary: landscape2-mcp-server
 #   image:  ghcr.io/cncf/landscape-mcp-server
 
-FROM golang:1.27.1-alpine AS builder
+FROM golang:1.27.4-alpine AS builder
 
 ARG VERSION
 
@@ -17,7 +17,7 @@ RUN LDX=""; \
     if [ -n "$VERSION" ]; then LDX="-X main.serverVersion=$VERSION"; fi; \
     CGO_ENABLED=0 go build -trimpath -ldflags "-s -w $LDX" -o landscape2-mcp-server
 
-FROM alpine:3.24
+FROM alpine:3.25
 
 RUN apk add --no-cache ca-certificates \
     && adduser -D -u 10001 app
