@@ -7,3 +7,4 @@ This report includes only non-aligned (anomalous) PCC vs Landscape rows.
 
 | Project | Maturity | PCC URL | PCC | Landscape URL | Landscape | Org match | Same final destination | Result | Note |
 |---|---|---|---|---|---|---|---|---|---|
+| OpenChoreo | sandbox | https://github.com/openriti-platform | ✅ 200 | https://github.com/openchoreo/openchoreo | ✅ 200 | No | No | Mismatch | Different final destinations: PCC `https://github.com/openriti-platform` vs Landscape `https://github.com/openchoreo/openchoreo`. |
