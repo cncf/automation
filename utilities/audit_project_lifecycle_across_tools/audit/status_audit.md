@@ -4,7 +4,6 @@
 |---|---|---|---|---|---|---|---|---|
 | Etcd | etcd | etcd | graduated | graduated | graduated | - | graduated | graduated |
 | Metal³ | metal3 | metal3 | incubating | incubating | incubating | incubating | - | - |
-| Agent Substrate | agent-substrate | agent-substrate | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | AI Runway | ai-runway | ai-runway | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | CAIPE | caipe | caipe | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | Cedar | cedar-policy | cedar-policy | sandbox | sandbox | - | sandbox | - | sandbox |
@@ -12,8 +11,10 @@
 | Copa | copacetic | copacetic | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | Curvine | curvine | curvine | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | Hive Commons | hive-commons | hive | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
+| K2s | k2s | k2s | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | kube-vip | kube-vip | kube-vip | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | Meshery | meshery | meshery | sandbox | incubating | incubating | sandbox | incubating | incubating |
+| OpenChoreo | openchoreo | openchoreo | sandbox | sandbox | sandbox | sandbox | - | - |
 | OpenRL | openrl | openrl | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | OSCAL Compass | trestlegrc | trestlegrc | sandbox | sandbox | sandbox | sandbox | - | sandbox |
 | Oxia | oxia | oxia | sandbox | sandbox | sandbox | sandbox | sandbox | - |
@@ -21,6 +22,7 @@
 | Service Mesh Performance | service-mesh-performance | service-mesh-performance | sandbox | archived | - | - | - | archived |
 | vm-api | vm-api | - | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | <QHTTPX> | - | - | forming | - | - | - | - | - |
+| Agent Package Manager | - | - | forming | - | - | - | - | - |
 | agent-airlock | - | - | forming | - | - | - | - | - |
 | agentregistry | - | agentregistry | forming | sandbox | - | - | sandbox | - |
 | AIBrix | - | - | forming | - | - | - | - | - |
@@ -31,10 +33,10 @@
 | CubeCOS | - | - | forming | - | - | - | - | - |
 | DevOps AI Toolkit | - | - | forming | - | - | - | - | - |
 | Dexfile | - | - | forming | - | - | - | - | - |
+| FerrisKey | - | - | forming | - | - | - | - | - |
 | Gthulhu | - | - | forming | - | - | - | - | - |
 | gVisor | - | gvisor | forming | sandbox | sandbox | sandbox | sandbox | - |
 | Inference Gateway | - | - | forming | - | - | - | - | - |
-| K2s | - | k2s | forming | sandbox | sandbox | sandbox | sandbox | - |
 | Kmesh | - | kmesh | forming | sandbox | sandbox | sandbox | sandbox | sandbox |
 | ksctl | - | - | forming | - | - | - | - | - |
 | KubeRay | - | kuberay | forming | sandbox | sandbox | sandbox | sandbox | sandbox |
