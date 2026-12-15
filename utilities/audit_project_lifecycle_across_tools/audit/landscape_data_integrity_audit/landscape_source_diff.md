@@ -37,6 +37,7 @@
 | Hive Commons | **extra.lfx_slug:** Landscape missing; PCC has 'hive-commons'.<br>**extra.clomonitor_name:** Landscape missing; CLOMonitor has 'hive'.<br>**extra.dev_stats_url:** Landscape missing; CLOMonitor has 'https://hivecommons.de…<br>**extra.accepted:** Landscape missing; CLOMonitor has '2026-09-29'.<br>**project (maturity):** Landscape missing; PCC has 'sandbox'. Landscape missing; …<br>**Match:** missing Landscape project |
 | HolmesGPT | **GitHub organization:** PCC `holmesgpt`, Landscape `holmesgpt`, CLOMonitor `robusta-dev` |
 | Inclavare Containers | **GitHub organization:** PCC `inclavare-containers`, Landscape `inclavare-containers`, CLOMonitor `alibaba` |
+| K2s | **extra.clomonitor_name:** Landscape missing; CLOMonitor has 'k2s'.<br>**extra.dev_stats_url:** Landscape missing; CLOMonitor has 'https://k2s.devstats.c…<br>**GitHub organization:** PCC `k2s-project`, Landscape `k2s-project`, CLOMonitor `siemens-healthineers` |
 | KAI Scheduler | **GitHub organization:** PCC `kai-scheduler`, Landscape `kai-scheduler`, CLOMonitor `nvidia` |
 | kbind | **GitHub organization:** PCC `kbind-dev`, Landscape `kbind-dev`, CLOMonitor `kube-bind` |
 | KitOps | **GitHub organization:** PCC `jozu-ai`, Landscape `kitops-ml`, CLOMonitor `jozu-ai` |
@@ -48,6 +49,7 @@
 | Meshery | **project (maturity):** PCC ('sandbox') and CLOMonitor ('incubating') disagree. L… |
 | ModelPack | **GitHub organization:** PCC `cloudnativeai`, Landscape `modelpack`, CLOMonitor `modelpack` |
 | Open Workflow Specification | **extra.dev_stats_url:** Landscape ('https://openworkflow.devstats.cncf.io/') ≠ CL… |
+| OpenChoreo | **repo_url:** PCC ('https://github.com/openriti-platform') and CLOMonit…<br>**GitHub organization:** PCC `openriti-platform`, Landscape `openchoreo`, CLOMonitor `openchoreo` |
 | OpenRL | **extra.clomonitor_name:** Landscape missing; CLOMonitor has 'openrl'.<br>**extra.dev_stats_url:** Landscape missing; CLOMonitor has 'https://openrl.devstat…<br>**GitHub organization:** PCC `openrl-dev`, Landscape `openrl-dev`, CLOMonitor `gke-labs` |
 | OVN-Kubernetes | **GitHub organization:** PCC `ovn-org`, Landscape `ovn-kubernetes`, CLOMonitor `ovn-kubernetes` |
 | Pixie | **GitHub organization:** PCC `pixie-labs`, Landscape `pixie-io`, CLOMonitor `pixie-io` |
@@ -60,6 +62,7 @@
 | SOPS | **GitHub organization:** PCC `mozilla`, Landscape `getsops`, CLOMonitor `mozilla` |
 | Trickster | **GitHub organization:** PCC `tricksterproxy`, Landscape `trickstercache`, CLOMonitor `trickstercache` |
 | Velero | **GitHub organization:** PCC `velero-io`, Landscape `velero-io`, CLOMonitor `vmware-tanzu` |
+| vm-api | **extra.lfx_slug:** Landscape missing; PCC has 'vm-api'.<br>**extra.clomonitor_name:** Landscape missing; CLOMonitor has 'vm-api'.<br>**extra.dev_stats_url:** Landscape missing; CLOMonitor has 'https://vmapi.devstats…<br>**extra.accepted:** Landscape missing; CLOMonitor has '2026-09-28'.<br>**project (maturity):** Landscape missing; PCC has 'sandbox'. Landscape missing; …<br>**GitHub organization:** PCC `vm-api`, Landscape `—`, CLOMonitor `vm-api, vmware-tanzu`<br>**Match:** missing Landscape project |
 | VS Code Kubernetes Tools | **GitHub organization:** PCC `azure`, Landscape `vscode-kubernetes-tools`, CLOMonitor `vscode-kubernetes-tools` |
 | Youki | **GitHub organization:** PCC `containers`, Landscape `youki-dev`, CLOMonitor `containers` |
 
@@ -71,11 +74,11 @@
 
 ## Summary
 
-- **PCC project / Landscape rows in scope:** 232
-- **With findings or organization mismatches:** 45
-- **With GitHub organization mismatches:** 37
-- **Findings where Landscape and CLOMonitor disagree:** 11
-- **Missing Landscape or CLOMonitor match:** 3
+- **PCC project / Landscape rows in scope:** 236
+- **With findings or organization mismatches:** 48
+- **With GitHub organization mismatches:** 40
+- **Findings where Landscape and CLOMonitor disagree:** 17
+- **Missing Landscape or CLOMonitor match:** 4
 
 ## GitHub organization comparison
 
@@ -102,6 +105,7 @@ CLOMonitor includes all GitHub repository owners. Missing or non-GitHub URLs mak
 | bpfman | sandbox | bpfman | bpfman | Match | bpfman | Match |
 | Buildpacks | graduated | buildpacks | buildpacks | Match | buildpacks | Match |
 | Cadence | sandbox | cadence-workflow | cadence-workflow | Match | cadence-workflow | Match |
+| CAIPE | sandbox | caipe-io | caipe-io | Match | caipe-io | Match |
 | Capsule | sandbox | projectcapsule | projectcapsule | Match | projectcapsule | Match |
 | Carina | sandbox | carina-io | carina-io | Match | carina-io | Match |
 | Cartography | sandbox | cartography-cncf | cartography-cncf | Match | lyft | Mismatch |
@@ -171,6 +175,7 @@ CLOMonitor includes all GitHub repository owners. Missing or non-GitHub URLs mak
 | Istio | graduated | istio | istio | Match | istio | Match |
 | Jaeger | graduated | jaegertracing | jaegertracing | Match | jaegertracing | Match |
 | k0s | sandbox | k0sproject | k0sproject | Match | k0sproject | Match |
+| K2s | sandbox | k2s-project | k2s-project | Match | siemens-healthineers | Mismatch |
 | k3s | sandbox | k3s-io | k3s-io | Match | k3s-io | Match |
 | k8gb | incubating | k8gb-io | k8gb-io | Match | k8gb-io | Match |
 | K8sGPT | sandbox | k8sgpt-ai | k8sgpt-ai | Match | k8sgpt-ai | Match |
@@ -230,6 +235,7 @@ CLOMonitor includes all GitHub repository owners. Missing or non-GitHub URLs mak
 | Logging Operator | sandbox | kube-logging | kube-logging | Match | kube-logging | Match |
 | Longhorn | incubating | longhorn | longhorn | Match | longhorn | Match |
 | LoxiLB | sandbox | loxilb-io | loxilb-io | Match | loxilb-io | Match |
+| MatrixHub | sandbox | matrixhub-ai | matrixhub-ai | Match | matrixhub-ai | Match |
 | Meshery | sandbox | meshery | meshery | Match | meshery | Match |
 | MetalLB | sandbox | metallb | metallb | Match | metallb | Match |
 | Metal³ | incubating | metal3-io | metal3-io | Match | metal3-io | Match |
@@ -244,7 +250,7 @@ CLOMonitor includes all GitHub repository owners. Missing or non-GitHub URLs mak
 | Open Policy Agent | graduated | open-policy-agent | open-policy-agent | Match | open-policy-agent | Match |
 | Open Policy Registry (OPCR) | sandbox | opcr-io | opcr-io | Match | opcr-io | Match |
 | Open Workflow Specification | sandbox | open-workflow-specification | open-workflow-specification | Match | open-workflow-specification | Match |
-| OpenChoreo | sandbox | openchoreo | openchoreo | Match | openchoreo | Match |
+| OpenChoreo | sandbox | openriti-platform | openchoreo | Mismatch | openchoreo | Mismatch |
 | OpenCost | incubating | kubecost | opencost | Mismatch | opencost | Mismatch |
 | OpenEBS | sandbox | openebs | openebs | Match | openebs | Match |
 | OpenEverest | sandbox | openeverest | openeverest | Match | openeverest | Match |
@@ -307,6 +313,7 @@ CLOMonitor includes all GitHub repository owners. Missing or non-GitHub URLs mak
 | Velero | sandbox | velero-io | velero-io | Match | vmware-tanzu | Mismatch |
 | Virtual Kubelet | sandbox | virtual-kubelet | virtual-kubelet | Match | virtual-kubelet | Match |
 | Vitess | graduated | vitessio | vitessio | Match | vitessio | Match |
+| vm-api | sandbox | vm-api | — | Missing | vm-api, vmware-tanzu | Mismatch |
 | Volcano | incubating | volcano-sh | volcano-sh | Match | volcano-sh | Match |
 | VS Code Kubernetes Tools | sandbox | azure | vscode-kubernetes-tools | Mismatch | vscode-kubernetes-tools | Mismatch |
 | wasmCloud | incubating | wasmcloud | wasmcloud | Match | wasmcloud | Match |
@@ -325,3 +332,4 @@ Active PCC projects without a matching Landscape entry or CLOMonitor project.
 | CNCF Binary Project | Uncategorized | Missing | Missing |
 | Hive Commons | sandbox | Missing | Matched |
 | Service Mesh Performance | sandbox | Matched | Missing |
+| vm-api | sandbox | Missing | Matched |
