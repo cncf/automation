@@ -41,8 +41,9 @@ runs:
       env:
         WORKSPACE: ${{ github.workspace }}
       run: |
+        set -euo pipefail
         cd _cncf-automation/utilities/dot-project
-        go build -o "${WORKSPACE}/_cncf-validator" ./cmd/validator
+        go build -mod=readonly -o "${WORKSPACE}/_cncf-validator" ./cmd/validator
 
     - name: Check links and update issue
       shell: bash
@@ -104,4 +105,4 @@ runs:
       shell: bash
       if: always()
       run: |
-        rm -rf _cncf-automation _cncf-validator
+        rm -rf _cncf-automation _cncf-validator "${RUNNER_TEMP}/link-report.md"

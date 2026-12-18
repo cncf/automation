@@ -27,8 +27,9 @@ runs:
         BASE_REF: ${{ github.base_ref }}
         LANDSCAPE_FILE: ${{ inputs.landscape-file }}
       run: |
+        set -euo pipefail
         git fetch origin "$BASE_REF" --depth=1
-        git show "origin/$BASE_REF:$LANDSCAPE_FILE" > /tmp/landscape-base.yml
+        git show "origin/${BASE_REF}:${LANDSCAPE_FILE}" > "${RUNNER_TEMP}/landscape-base.yml"
 
     # 2. Run the checker script
     - name: Check for managed field changes
@@ -36,21 +37,24 @@ runs:
       shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
-        LANDSCAPE_BASE: /tmp/landscape-base.yml
+        LANDSCAPE_BASE: ${{ runner.temp }}/landscape-base.yml
         LANDSCAPE_PR: ${{ inputs.landscape-file }}
+        COMMENT_FILE: ${{ runner.temp }}/landscape-guard-comment.md
         PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         FAIL_ON_VIOLATION: ${{ inputs.fail-on-violation }}
-      run: python3 ${{ github.action_path }}/check.py
+      run: python3 "${GITHUB_ACTION_PATH}/check.py"
 
     # 3. Post PR comment if violations found
     - name: Comment on PR
       if: steps.check.outputs.comment != ''
       uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      env:
+        COMMENT_FILE: ${{ runner.temp }}/landscape-guard-comment.md
       with:
         github-token: ${{ inputs.github-token }}
         script: |
           const fs = require('fs');
-          const comment = fs.readFileSync('/tmp/landscape-guard-comment.md', 'utf8');
+          const comment = fs.readFileSync(process.env.COMMENT_FILE, 'utf8');
           await github.rest.issues.createComment({
             owner: context.repo.owner,
             repo: context.repo.repo,

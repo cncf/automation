@@ -27,10 +27,12 @@ runs:
         repository: cncf/automation
         path: .cncf-automation-tool
         ref: ${{ env.ACTION_REF }}
+        sparse-checkout: utilities/dot-project
 
     - name: Checkout Landscape Repo
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
+        persist-credentials: false
         repository: ${{ inputs.landscape_repo }}
         path: .cncf-landscape
         token: ${{ inputs.token }}
@@ -43,12 +45,14 @@ runs:
     - name: Build Updater
       shell: bash
       run: |
+        set -euo pipefail
         cd .cncf-automation-tool/utilities/dot-project
-        go build -o ../../../.cncf-landscape-updater ./cmd/landscape-updater
+        go build -mod=readonly -o ../../../.cncf-landscape-updater ./cmd/landscape-updater
 
     - name: Configure Git Identity
       shell: bash
       run: |
+        set -euo pipefail
         git -C .cncf-landscape config user.name "landscape-pr[bot]"
         git -C .cncf-landscape config user.email "projects@cncf.io"
 
@@ -60,6 +64,14 @@ runs:
         LANDSCAPE_REPO: ${{ inputs.landscape_repo }}
       run: |
         set -euo pipefail
+
+        # Supply the token only for the duration of this step via git's
+        # credential-helper environment config so it is never persisted in
+        # .cncf-landscape/.git/config.
+        export GIT_CONFIG_COUNT=1
+        export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+        AUTH_B64="$(printf 'x-access-token:%s' "${GH_TOKEN}" | base64 | tr -d '\n')"
+        export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
 
         # See validate-project: with org.yaml the repository holds several
         # projects, and each needs its own landscape pull request.
@@ -79,3 +91,9 @@ runs:
           --landscape ".cncf-landscape/landscape.yml" \
           --landscape-repo "${LANDSCAPE_REPO}" \
           --create-pr
+
+    - name: Cleanup
+      shell: bash
+      if: always()
+      run: |
+        rm -rf .cncf-automation-tool .cncf-landscape .cncf-landscape-updater
