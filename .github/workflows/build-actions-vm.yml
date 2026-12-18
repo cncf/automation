@@ -106,6 +106,7 @@ jobs:
         include: ${{ fromJSON(needs.check-images.outputs.include) }}
     env:
       PACKER_VERSION: 1.16.1
+      PACKER_SHA256: af38a9e93e4ed1b9ca68206ae969c64c300c82a3dde46a780dfa629f0867f651
     timeout-minutes: 180
 
     steps:
@@ -129,7 +130,7 @@ jobs:
           key-content: ${{ secrets.OCI_CLI_KEY_CONTENT }}
 
       - name: Verify OCI CLI
-        run: oci compute image list --compartment-id ${{ env.COMPARTMENT_ID }} --operating-system runner-images --operating-system-version 123456
+        run: oci compute image list --compartment-id "${COMPARTMENT_ID}" --operating-system runner-images --operating-system-version 123456
 
       - name: Change Ubuntu mirrors
         uses: vegardit/fast-apt-mirror.sh@806c59276adfff2df420124ad5e4587f018c358a # v1.4.5
@@ -148,10 +149,12 @@ jobs:
 
       - name: Install Packer
         run: |
-          curl -LO https://releases.hashicorp.com/packer/${{ env.PACKER_VERSION }}/packer_${{ env.PACKER_VERSION }}_linux_amd64.zip
-          unzip packer_${{ env.PACKER_VERSION }}_linux_amd64.zip
+          set -euo pipefail
+          curl -fsSLO "https://releases.hashicorp.com/packer/${PACKER_VERSION}/packer_${PACKER_VERSION}_linux_amd64.zip"
+          echo "${PACKER_SHA256}  packer_${PACKER_VERSION}_linux_amd64.zip" | sha256sum -c -
+          unzip "packer_${PACKER_VERSION}_linux_amd64.zip"
           sudo mv packer /usr/local/bin/
-          rm packer_${{ env.PACKER_VERSION }}_linux_amd64.zip
+          rm "packer_${PACKER_VERSION}_linux_amd64.zip"
           export PACKER_PLUGIN_PATH=~/.config/packer/plugins
           packer plugins install github.com/hashicorp/oracle
           packer plugins install github.com/hashicorp/qemu
@@ -197,6 +200,7 @@ jobs:
         include: ${{ fromJSON(needs.check-images.outputs.include) }}
     env:
       PACKER_VERSION: 1.16.1
+      PACKER_SHA256: af38a9e93e4ed1b9ca68206ae969c64c300c82a3dde46a780dfa629f0867f651
     timeout-minutes: 180
 
     steps:
@@ -225,17 +229,19 @@ jobs:
           key-content: ${{ secrets.OCI_CLI_KEY_CONTENT }}
 
       - name: Verify OCI CLI
-        run: oci compute image list --compartment-id ${{ env.COMPARTMENT_ID }} --operating-system runner-images --operating-system-version 123456
+        run: oci compute image list --compartment-id "${COMPARTMENT_ID}" --operating-system runner-images --operating-system-version 123456
 
       - name: Install dependencies
         run: cd ci/gha-runner-vm-oci && go get .
 
       - name: Install Packer
         run: |
-          curl -LO https://releases.hashicorp.com/packer/${{ env.PACKER_VERSION }}/packer_${{ env.PACKER_VERSION }}_linux_amd64.zip
-          unzip packer_${{ env.PACKER_VERSION }}_linux_amd64.zip
+          set -euo pipefail
+          curl -fsSLO "https://releases.hashicorp.com/packer/${PACKER_VERSION}/packer_${PACKER_VERSION}_linux_amd64.zip"
+          echo "${PACKER_SHA256}  packer_${PACKER_VERSION}_linux_amd64.zip" | sha256sum -c -
+          unzip "packer_${PACKER_VERSION}_linux_amd64.zip"
           sudo mv packer /usr/local/bin/
-          rm packer_${{ env.PACKER_VERSION }}_linux_amd64.zip
+          rm "packer_${PACKER_VERSION}_linux_amd64.zip"
           export PACKER_PLUGIN_PATH=~/.config/packer/plugins
           packer plugins install github.com/hashicorp/oracle
           packer plugins install github.com/hashicorp/qemu

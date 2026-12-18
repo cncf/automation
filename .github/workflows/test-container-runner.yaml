@@ -13,6 +13,7 @@ jobs:
         shape: [2cpu-8gb, 4cpu-16gb, 8cpu-32gb, 16cpu-64gb, 24cpu-384gb]
         arch: ["x86-64"]
     runs-on: oracle-${{ matrix.shape }}-${{ matrix.arch }}
+    timeout-minutes: 30
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

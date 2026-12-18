@@ -12,10 +12,14 @@ on:
         default: false
         type: boolean
 
+permissions:
+  contents: read
+
 jobs:
   check-landscape-sync:
     if: github.repository == 'cncf/automation'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       issues: write
@@ -71,11 +75,13 @@ jobs:
       - name: Create or update issue
         if: steps.sync-check.outputs.has_missing == 'true'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          MISSING_COUNT: ${{ steps.sync-check.outputs.missing_count }}
         with:
           script: |
             const fs = require('fs');
             const report = fs.readFileSync('utilities/landscape-sync/report.md', 'utf8');
-            const missingCount = ${{ steps.sync-check.outputs.missing_count }};
+            const missingCount = Number(process.env.MISSING_COUNT);
 
             const issueTitle = '🔄 Landscape Sync: Projects may be missing from CNCF Landscape';
             const issueBody = `## Automated Landscape Sync Check
@@ -165,15 +171,18 @@ jobs:
             }
 
       - name: Summary
+        env:
+          MISSING_COUNT: ${{ steps.sync-check.outputs.missing_count }}
+          HAS_MISSING: ${{ steps.sync-check.outputs.has_missing }}
         run: |
-          echo "## Landscape Sync Results" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "- **Missing projects:** ${{ steps.sync-check.outputs.missing_count }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          if [ "${{ steps.sync-check.outputs.has_missing }}" == "true" ]; then
-            echo "⚠️ Some projects may need to be added to the CNCF Landscape." >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "See the uploaded artifacts for full details." >> $GITHUB_STEP_SUMMARY
+          echo "## Landscape Sync Results" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Missing projects:** ${MISSING_COUNT}" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${HAS_MISSING}" = "true" ]; then
+            echo "⚠️ Some projects may need to be added to the CNCF Landscape." >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "See the uploaded artifacts for full details." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "✅ All GitVote passed projects are in the CNCF Landscape!" >> $GITHUB_STEP_SUMMARY
+            echo "✅ All GitVote passed projects are in the CNCF Landscape!" >> "$GITHUB_STEP_SUMMARY"
           fi

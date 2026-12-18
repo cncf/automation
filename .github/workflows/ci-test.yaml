@@ -10,6 +10,7 @@ permissions:
 jobs:
   run-kind-with-arc:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       -
         name: Checkout code
@@ -18,7 +19,15 @@ jobs:
           persist-credentials: false
       -
         name: Start kind cluster
+        env:
+          OCI_CLI_KEY_CONTENT: ${{ secrets.OCI_CLI_KEY_CONTENT }}
+          OCI_CLI_USER: ${{ secrets.OCI_CLI_USER }}
+          OCI_CLI_FINGERPRINT: ${{ secrets.OCI_CLI_FINGERPRINT }}
+          OCI_CLI_TENANCY: ${{ secrets.OCI_CLI_TENANCY }}
+          OCI_CLI_REGION: ${{ secrets.OCI_CLI_REGION }}
+          GHA_PAT: ${{ secrets.GHA_PAT }}
         run: |
+          set -euo pipefail
           cat <<EOF > kind-config.yaml
           kind: Cluster
           apiVersion: kind.x-k8s.io/v1alpha4
@@ -41,9 +50,20 @@ jobs:
 
           kubectl wait --for=condition=Ready pod -l app.kubernetes.io/component=controller-manager --timeout=600s -n arc-systems
 
-          kubectl create secret generic oci-api-key --from-literal=oci_api_key.pem="${{ secrets.OCI_CLI_KEY_CONTENT }}" -n arc-systems
+          SECRET_DIR="$(mktemp -d "${RUNNER_TEMP}/arc-secrets.XXXXXX")"
+          cleanup_secrets() { rm -rf "${SECRET_DIR}"; }
+          trap cleanup_secrets EXIT
+          chmod 700 "${SECRET_DIR}"
 
-          kubectl create secret generic github-arc-secret --from-literal=github_token=${{ secrets.GHA_PAT }} -n arc-systems
+          printf '%s' "${OCI_CLI_KEY_CONTENT}" > "${SECRET_DIR}/oci_api_key.pem"
+          chmod 600 "${SECRET_DIR}/oci_api_key.pem"
+          kubectl create secret generic oci-api-key \
+            --from-file=oci_api_key.pem="${SECRET_DIR}/oci_api_key.pem" -n arc-systems
+
+          printf '%s' "${GHA_PAT}" > "${SECRET_DIR}/github_token"
+          chmod 600 "${SECRET_DIR}/github_token"
+          kubectl create secret generic github-arc-secret \
+            --from-file=github_token="${SECRET_DIR}/github_token" -n arc-systems
 
           cat <<EOF | kubectl apply -f -
           apiVersion: v1
@@ -55,10 +75,10 @@ jobs:
           stringData:
             config: |
               [DEFAULT]
-              user=${{ secrets.OCI_CLI_USER }}
-              fingerprint=${{ secrets.OCI_CLI_FINGERPRINT }}
-              tenancy=${{ secrets.OCI_CLI_TENANCY }}
-              region=${{ secrets.OCI_CLI_REGION }}
+              user=${OCI_CLI_USER}
+              fingerprint=${OCI_CLI_FINGERPRINT}
+              tenancy=${OCI_CLI_TENANCY}
+              region=${OCI_CLI_REGION}
               key_file=/oci/oci_api_key.pem
           EOF
 
@@ -107,6 +127,7 @@ jobs:
 
   test-runner:
     runs-on: oci-ci-test
+    timeout-minutes: 20
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

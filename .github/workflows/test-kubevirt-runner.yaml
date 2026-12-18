@@ -14,6 +14,7 @@ jobs:
         shape: [2cpu-8gb]
         arch: ["x86"]
     runs-on: kubevirt-${{ matrix.shape }}-${{ matrix.arch }}
+    timeout-minutes: 30
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
