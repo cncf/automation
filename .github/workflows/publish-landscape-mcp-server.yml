@@ -13,6 +13,9 @@ on:
       - 'utilities/landscape-mcp-server/**'
       - '.github/workflows/publish-landscape-mcp-server.yml'
 
+permissions:
+  contents: read
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: cncf/landscape-mcp-server
@@ -109,5 +112,11 @@ jobs:
 
       - name: Sign the published Docker image
         if: github.event_name != 'pull_request'
+        env:
+          IMAGE_TAGS: ${{ steps.meta.outputs.tags }}
+          IMAGE_DIGEST: ${{ steps.build-and-push.outputs.digest }}
         run: |
-          echo "${{ steps.meta.outputs.tags }}" | xargs -I {} cosign sign -y {}@${{ steps.build-and-push.outputs.digest }}
+          set -euo pipefail
+          while IFS= read -r tag; do
+            [ -n "${tag}" ] && cosign sign -y "${tag}@${IMAGE_DIGEST}"
+          done <<< "${IMAGE_TAGS}"
