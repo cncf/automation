@@ -50,8 +50,9 @@ runs:
       env:
         WORKSPACE: ${{ github.workspace }}
       run: |
+        set -euo pipefail
         cd _cncf-automation/utilities/dot-project
-        go build -o "${WORKSPACE}/_cncf-validator" ./cmd/validator
+        go build -mod=readonly -o "${WORKSPACE}/_cncf-validator" ./cmd/validator
 
     - name: Validate project
       shell: bash
@@ -80,11 +81,10 @@ runs:
           # repository structure as well as each project.
           ARGS=(-repo-root . -maintainers=)
         else
-          cat > _project-list.yaml << PROJEOF
-        projects:
-          - url: "file://${WORKSPACE}/${PROJECT_FILE}"
-            id: "project"
-        PROJEOF
+          # Emit valid JSON (a subset of YAML 1.2) via jq so special characters
+          # in PROJECT_FILE or WORKSPACE cannot break or inject YAML syntax.
+          jq -n --arg url "file://${WORKSPACE}/${PROJECT_FILE}" \
+            '{projects: [{url: $url, id: "project"}]}' > _project-list.yaml
           ARGS=(-config _project-list.yaml -maintainers "")
         fi
 

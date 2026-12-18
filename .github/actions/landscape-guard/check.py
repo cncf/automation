@@ -13,14 +13,18 @@ has a .project repo, that means it should adhere to the gaurd
 and refere all meta data changes to the .project repo
 """
 
-import json
 import os
+import re
 import sys
-import urllib.request
 import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 import yaml
+
+# GitHub org/user names: 1-39 alphanumeric chars or single hyphens, no leading/trailing hyphen
+GITHUB_ORG_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
 
 # Fields managed by the landscape-updater (from updateItemFields in main.go)
 MANAGED_FIELDS = {"homepage_url", "description", "twitter"}
@@ -102,15 +106,29 @@ def extract_org_from_repo_url(repo_url: str) -> str | None:
     """Extract GitHub org from a repo URL like https://github.com/kumahq/kuma."""
     if not repo_url:
         return None
-    parts = repo_url.rstrip("/").split("/")
-    # Expect: ['https:', '', 'github.com', 'org', 'repo']
-    if len(parts) >= 4 and "github.com" in parts[2]:
-        return parts[3]
+    parsed = urllib.parse.urlparse(repo_url.strip())
+    if parsed.scheme not in ("http", "https"):
+        return None
+    if (parsed.hostname or "").lower() != "github.com":
+        return None
+    segments = [s for s in parsed.path.split("/") if s]
+    if len(segments) >= 1 and GITHUB_ORG_RE.match(segments[0]):
+        return segments[0]
     return None
+
+
+def escape_markdown_cell(text: str) -> str:
+    """Escape untrusted text for safe inclusion inside a Markdown table cell."""
+    text = text.replace("\r", " ").replace("\n", " ")
+    for ch in ("\\", "|", "*", "_", "`", "[", "]", "<", ">"):
+        text = text.replace(ch, f"\\{ch}")
+    return text
 
 
 def has_dot_project_repo(org: str, token: str) -> bool:
     """Check if <org>/.project exists on GitHub."""
+    if not GITHUB_ORG_RE.match(org):
+        return False
     url = f"https://api.github.com/repos/{org}/.project"
     req = urllib.request.Request(url)
     req.add_header("Accept", "application/vnd.github+json")
@@ -118,8 +136,8 @@ def has_dot_project_repo(org: str, token: str) -> bool:
         req.add_header("Authorization", f"Bearer {token}")
 
     try:
-        urllib.request.urlopen(req)
-        return True
+        with urllib.request.urlopen(req, timeout=15):
+            return True
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return False
@@ -192,8 +210,9 @@ def main():
 
     for name, org, changed_fields in guarded_violations:
         fields_str = ", ".join(f"`{f}`" for f in changed_fields)
+        safe_name = escape_markdown_cell(name)
         repo_link = f"[`{org}/.project`](https://github.com/{org}/.project)"
-        lines.append(f"| **{name}** | {fields_str} | {repo_link} |")
+        lines.append(f"| **{safe_name}** | {fields_str} | {repo_link} |")
 
     lines.append("")
     lines.append(
@@ -205,7 +224,11 @@ def main():
     comment_body = "\n".join(lines)
 
     # Write comment file for the action to post
-    Path("/tmp/landscape-guard-comment.md").write_text(comment_body)
+    comment_path = os.environ.get("COMMENT_FILE")
+    if not comment_path:
+        runner_temp = os.environ.get("RUNNER_TEMP") or "/tmp"
+        comment_path = str(Path(runner_temp) / "landscape-guard-comment.md")
+    Path(comment_path).write_text(comment_body, encoding="utf-8")
 
     # Write step summary
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY", "")

@@ -84,6 +84,7 @@ runs:
         ARC_GITHUB_TOKEN: ${{ inputs.arc-github-token }}
         GITHUB_RUN_ID: ${{ github.run_id }}
       run: |
+        set -euo pipefail
         if [ "$RUNNER_TYPE" = "vm" ]; then
           HELM_RELEASE_NAME=cncf-gha-controller
         else
@@ -115,10 +116,23 @@ runs:
 
         kubectl wait --for=condition=Ready pod -l app.kubernetes.io/component=controller-manager --timeout=600s -n arc-systems
 
-        kubectl create secret generic github-arc-secret --from-literal=github_token="${ARC_GITHUB_TOKEN}" -n arc-systems
+        # Create secrets from 0600 files in RUNNER_TEMP rather than --from-literal
+        # so credentials never appear in process arguments (ps).
+        SECRET_DIR="$(mktemp -d "${RUNNER_TEMP}/arc-secrets.XXXXXX")"
+        cleanup_secrets() { rm -rf "${SECRET_DIR}"; }
+        trap cleanup_secrets EXIT
+        chmod 700 "${SECRET_DIR}"
+
+        printf '%s' "${ARC_GITHUB_TOKEN}" > "${SECRET_DIR}/github_token"
+        chmod 600 "${SECRET_DIR}/github_token"
+        kubectl create secret generic github-arc-secret \
+          --from-file=github_token="${SECRET_DIR}/github_token" -n arc-systems
 
         if [ "$RUNNER_TYPE" = "vm" ]; then
-          kubectl create secret generic oci-api-key --from-literal=oci_api_key.pem="${OCI_KEY_CONTENT}" -n arc-systems
+          printf '%s' "${OCI_KEY_CONTENT}" > "${SECRET_DIR}/oci_api_key.pem"
+          chmod 600 "${SECRET_DIR}/oci_api_key.pem"
+          kubectl create secret generic oci-api-key \
+            --from-file=oci_api_key.pem="${SECRET_DIR}/oci_api_key.pem" -n arc-systems
 
           cat <<EOF | kubectl apply -f -
         apiVersion: v1
@@ -164,7 +178,7 @@ runs:
           OLD_NAME=$(grep -m1 'scale-set-name:' "$MANIFEST_FILE" | awk '{print $2}')
 
           sed -e "s|${OLD_NAME}|${SCALE_SET}|g" \
-              -e "s|image: ghcr.io/cncf/external-gha-runner[@:][^[:space:]]*|image: ${RUNNER_IMAGE}|" $MANIFEST_FILE \
+              -e "s|image: ghcr.io/cncf/external-gha-runner[@:][^[:space:]]*|image: ${RUNNER_IMAGE}|" "$MANIFEST_FILE" \
               | sed '/nodeSelector/,+1d' | kubectl apply -f -
         fi
 
@@ -180,6 +194,7 @@ runs:
         GITHUB_REPOSITORY: ${{ github.repository }}
         GITHUB_RUN_ID: ${{ github.run_id }}
       run: |
+        set -euo pipefail
         # vm mode matches the matrix job name (arch, os-version); container
         # mode's matrix is a single dimension (base-image).
         if [ "$RUNNER_TYPE" = "vm" ]; then

@@ -45,8 +45,9 @@ runs:
       env:
         WORKSPACE: ${{ github.workspace }}
       run: |
+        set -euo pipefail
         cd _cncf-automation/utilities/dot-project
-        go build -o "${WORKSPACE}/_cncf-validator" ./cmd/validator
+        go build -mod=readonly -o "${WORKSPACE}/_cncf-validator" ./cmd/validator
 
     - name: Validate committees
       shell: bash
