@@ -178,7 +178,9 @@ jobs:
       # against the sigstore community Fulcio instance.
       - name: Sign the published ${{ matrix.base-image }} Docker image
         if: ${{ github.event_name != 'pull_request_target' }}
-        run: cosign sign -y ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build-and-push.outputs.digest }}
+        env:
+          IMAGE_DIGEST: ${{ steps.build-and-push.outputs.digest }}
+        run: cosign sign -y "${REGISTRY}/${IMAGE_NAME}@${IMAGE_DIGEST}"
 
       - name: Output image
         id: image
