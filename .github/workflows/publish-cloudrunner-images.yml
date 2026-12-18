@@ -122,7 +122,9 @@ jobs:
       # against the sigstore community Fulcio instance.
       - name: Sign the published Cloudrunner Docker image
         if: ${{ !startsWith(github.event_name, 'pull_request') }}
-        run: cosign sign -y ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build-and-push.outputs.digest }}
+        env:
+          IMAGE_DIGEST: ${{ steps.build-and-push.outputs.digest }}
+        run: cosign sign -y "${REGISTRY}/${IMAGE_NAME}@${IMAGE_DIGEST}"
 
       - name: Output image
         id: image
@@ -170,7 +172,7 @@ jobs:
           cosign verify-attestation \
             --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
             --certificate-identity-regexp="^https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@refs/tags/v[0-9]+.*$" \
-            --type slsaprovenance "${{ env.IMAGE_NAME }}@${{env.IMAGE_DIGEST}}"
+            --type slsaprovenance "${IMAGE_NAME}@${IMAGE_DIGEST}"
       # TODO (github.com/slsa-framework/slsa-verifier/issues/92):
       #       Add step to verify using slsa-verifier
 
@@ -189,13 +191,16 @@ jobs:
         arch: [x86, arm]
         os-version: [24.04, 26.04]
     steps:
-      - name: Checkout code
+      # Deliberately checks out the trusted BASE ref, not the PR head: this
+      # job passes OCI secrets and secrets.GHA_PAT to the local composite
+      # action below, so the action code and the manifest file it patches must
+      # come from trusted content, never from PR-controlled code. Under
+      # pull_request_target the default (no ref override) already resolves to
+      # the base branch, so no `ref:`/`allow-unsafe-pr-checkout` here.
+      - name: Checkout trusted base repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          # fork runs are gated by the cloudrunner-tests-fork environment approval
-          allow-unsafe-pr-checkout: true
 
       - name: Run kind with ARC and wait for test-runner
         uses: ./.github/actions/run-kind-with-arc
@@ -221,13 +226,13 @@ jobs:
     needs: build-cloudrunner-images
     timeout-minutes: 15
     steps:
-      - name: Checkout code
+      # Deliberately checks out the trusted BASE ref, not the PR head: this
+      # job runs .github/scripts/test_with_kind_cluster.sh on an ephemeral OCI
+      # VM runner, so the test script must come from trusted content.
+      - name: Checkout trusted base repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          # fork runs are gated by the cloudrunner-tests-fork environment approval
-          allow-unsafe-pr-checkout: true
 
       - name: Update APT
         run: |
