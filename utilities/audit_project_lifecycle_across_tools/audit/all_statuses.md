@@ -6,21 +6,20 @@
 |---|---|---|---|---|---|---|---|---|
 | Etcd | etcd | etcd | graduated | graduated | graduated | - | graduated | graduated |
 | Metal³ | metal3 | metal3 | incubating | incubating | incubating | incubating | - | - |
-| Agent Substrate | agent-substrate | agent-substrate | sandbox | sandbox | sandbox | sandbox | sandbox | - |
-| AI Runway | ai-runway | ai-runway | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | CAIPE | caipe | caipe | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | Cedar | cedar-policy | cedar-policy | sandbox | sandbox | - | sandbox | - | sandbox |
 | composefs | composefs | composefs | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | Copa | copacetic | copacetic | sandbox | sandbox | sandbox | sandbox | sandbox | - |
-| Curvine | curvine | curvine | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | kube-vip | kube-vip | kube-vip | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | Meshery | meshery | meshery | sandbox | incubating | incubating | sandbox | incubating | incubating |
+| OpenRiti | openchoreo | openchoreo | sandbox | sandbox | - | - | sandbox | sandbox |
 | OpenRL | openrl | openrl | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | OSCAL Compass | trestlegrc | trestlegrc | sandbox | sandbox | sandbox | sandbox | - | sandbox |
 | Oxia | oxia | oxia | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | Schema Driven Configuration | schema-driven-configuration | schema-driven-configuration | sandbox | sandbox | - | sandbox | - | sandbox |
 | Service Mesh Performance | service-mesh-performance | service-mesh-performance | sandbox | archived | - | - | - | archived |
 | <QHTTPX> | - | - | forming | - | - | - | - | - |
+| Agent Package Manager | - | - | forming | - | - | - | - | - |
 | agent-airlock | - | - | forming | - | - | - | - | - |
 | agentregistry | - | agentregistry | forming | sandbox | - | - | sandbox | - |
 | AIBrix | - | - | forming | - | - | - | - | - |
@@ -31,10 +30,10 @@
 | CubeCOS | - | - | forming | - | - | - | - | - |
 | DevOps AI Toolkit | - | - | forming | - | - | - | - | - |
 | Dexfile | - | - | forming | - | - | - | - | - |
+| FerrisKey | - | - | forming | - | - | - | - | - |
 | Gthulhu | - | - | forming | - | - | - | - | - |
 | gVisor | - | gvisor | forming | sandbox | sandbox | sandbox | sandbox | - |
 | Inference Gateway | - | - | forming | - | - | - | - | - |
-| K2s | - | k2s | forming | sandbox | sandbox | sandbox | sandbox | - |
 | Kmesh | - | kmesh | forming | sandbox | sandbox | sandbox | sandbox | sandbox |
 | ksctl | - | - | forming | - | - | - | - | - |
 | KubeRay | - | kuberay | forming | sandbox | sandbox | sandbox | sandbox | sandbox |
@@ -172,9 +171,9 @@
 | Project | [PCC Slug](./pcc_projects.yaml) | [Landscape Slug](https://github.com/cncf/landscape/blob/master/landscape.yml) | [PCC](./pcc_projects.yaml) | [Landscape](https://github.com/cncf/landscape/blob/master/landscape.yml) | [CLOMonitor](https://github.com/cncf/clomonitor/blob/main/data/cncf.yaml) | [Maintainers](https://github.com/cncf/foundation/blob/main/project-maintainers-.project.csv) | [DevStats](https://devstats.cncf.io/) | [Artwork](https://raw.githubusercontent.com/cncf/artwork/main/README.md) |
 |---|---|---|---|---|---|---|---|---|
 | Aeraki Mesh | aerakimesh | aerakimesh | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
-| Agent Substrate | agent-substrate | agent-substrate | sandbox | sandbox | sandbox | sandbox | sandbox | - |
+| Agent Substrate | agent-substrate | agent-substrate | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Agones | agones | agones | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
-| AI Runway | ai-runway | ai-runway | sandbox | sandbox | sandbox | sandbox | sandbox | - |
+| AI Runway | ai-runway | ai-runway | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Akri | akri | akri | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Antrea | antrea | antrea | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Apicurio Registry | apicurio-registry | apicurio-registry | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
@@ -203,7 +202,7 @@
 | ContainerSSH | containerssh | containerssh | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Copa | copacetic | copacetic | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | Cozystack | cozystack | cozystack | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
-| Curvine | curvine | curvine | sandbox | sandbox | sandbox | sandbox | sandbox | - |
+| Curvine | curvine | curvine | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Dalec | dalec | dalec | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Devfile | devfile | devfile | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | DevSpace | devspace | devspace | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
@@ -223,6 +222,7 @@
 | Inspektor Gadget | inspektorgadget | inspektorgadget | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | interLink | interlink | interlink | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | k0s | k0s | k0s | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
+| K2s | k2s | k2s | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | k3s | k3s | k3s | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | K8sGPT | k8sgpt | k8sgpt | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | K8up | k8up | k8up | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
@@ -274,12 +274,12 @@
 | OAuth2 Proxy | oauth2-proxy | oauth2-proxy | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Open Policy Registry (OPCR) | opcr | opcr | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | Open Workflow Specification | openworkflow | openworkflow | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
-| OpenChoreo | openchoreo | openchoreo | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | OpenEBS | openebs | openebs | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | OpenEverest | openeverest | openeverest | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | OpenFunction | openfunction | openfunction | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | openGemini | opengemini | opengemini | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | OpenGitOps | gitops-wg | gitops-wg | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
+| OpenRiti | openchoreo | openchoreo | sandbox | sandbox | - | - | sandbox | sandbox |
 | OpenRL | openrl | openrl | sandbox | sandbox | sandbox | sandbox | sandbox | - |
 | OpenTofu | opentf | opentf | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
 | ORAS (OCI Registry as Storage) | oras | oras | sandbox | sandbox | sandbox | sandbox | sandbox | sandbox |
@@ -333,6 +333,7 @@
 | Project | [PCC Slug](./pcc_projects.yaml) | [Landscape Slug](https://github.com/cncf/landscape/blob/master/landscape.yml) | [PCC](./pcc_projects.yaml) | [Landscape](https://github.com/cncf/landscape/blob/master/landscape.yml) | [CLOMonitor](https://github.com/cncf/clomonitor/blob/main/data/cncf.yaml) | [Maintainers](https://github.com/cncf/foundation/blob/main/project-maintainers-.project.csv) | [DevStats](https://devstats.cncf.io/) | [Artwork](https://raw.githubusercontent.com/cncf/artwork/main/README.md) |
 |---|---|---|---|---|---|---|---|---|
 | <QHTTPX> | - | - | forming | - | - | - | - | - |
+| Agent Package Manager | - | - | forming | - | - | - | - | - |
 | agent-airlock | - | - | forming | - | - | - | - | - |
 | agentregistry | - | agentregistry | forming | sandbox | - | - | sandbox | - |
 | AIBrix | - | - | forming | - | - | - | - | - |
@@ -343,10 +344,10 @@
 | CubeCOS | - | - | forming | - | - | - | - | - |
 | DevOps AI Toolkit | - | - | forming | - | - | - | - | - |
 | Dexfile | - | - | forming | - | - | - | - | - |
+| FerrisKey | - | - | forming | - | - | - | - | - |
 | Gthulhu | - | - | forming | - | - | - | - | - |
 | gVisor | - | gvisor | forming | sandbox | sandbox | sandbox | sandbox | - |
 | Inference Gateway | - | - | forming | - | - | - | - | - |
-| K2s | - | k2s | forming | sandbox | sandbox | sandbox | sandbox | - |
 | Kmesh | - | kmesh | forming | sandbox | sandbox | sandbox | sandbox | sandbox |
 | ksctl | - | - | forming | - | - | - | - | - |
 | KubeRay | - | kuberay | forming | sandbox | sandbox | sandbox | sandbox | sandbox |
