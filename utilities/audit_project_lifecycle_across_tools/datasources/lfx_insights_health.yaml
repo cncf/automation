@@ -19,12 +19,12 @@ projects:
 - name: Cilium
   pcc_slug: cilium
   insights_slug_used: cilium
-  health_tier: Healthy
+  health_tier: Fair
   error: null
 - name: CloudEvents
   pcc_slug: cloudevents
   insights_slug_used: cloudevents
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: Containerd
   pcc_slug: containerd
@@ -54,7 +54,7 @@ projects:
 - name: Dapr
   pcc_slug: dapr
   insights_slug_used: dapr
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: Dragonfly
   pcc_slug: d7y
@@ -94,7 +94,7 @@ projects:
 - name: Helm
   pcc_slug: helm
   insights_slug_used: helm
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: in-toto
   pcc_slug: intoto
@@ -114,10 +114,10 @@ projects:
 - name: karmada
   pcc_slug: karmada
   insights_slug_used: karmada
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: KEDA
-  pcc_slug: KEDA
+  pcc_slug: keda
   insights_slug_used: KEDA
   health_tier: Healthy
   error: null
@@ -164,7 +164,7 @@ projects:
 - name: Open Policy Agent
   pcc_slug: openpolicyagent
   insights_slug_used: openpolicyagent
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: OpenTelemetry
   pcc_slug: opentelemetry
@@ -214,12 +214,12 @@ projects:
 - name: Backstage
   pcc_slug: backstage
   insights_slug_used: backstage
-  health_tier: Healthy
+  health_tier: Fair
   error: null
 - name: Chaos Mesh
-  pcc_slug: ChaosMesh
+  pcc_slug: chaosmesh
   insights_slug_used: ChaosMesh
-  health_tier: Concerning
+  health_tier: Fair
   error: null
 - name: Cloud Custodian
   pcc_slug: c7n
@@ -274,7 +274,7 @@ projects:
 - name: HAMi
   pcc_slug: hami
   insights_slug_used: hami
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: k8gb
   pcc_slug: k8gb
@@ -289,17 +289,17 @@ projects:
 - name: Kserve
   pcc_slug: kserve
   insights_slug_used: kserve
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: Kubescape
   pcc_slug: kubescape
   insights_slug_used: kubescape
-  health_tier: Healthy
+  health_tier: Excellent
   error: null
 - name: KubeVela
   pcc_slug: kubevela
   insights_slug_used: kubevela
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: Lima
   pcc_slug: lima
@@ -319,7 +319,7 @@ projects:
 - name: Metal³
   pcc_slug: metal3
   insights_slug_used: metal3
-  health_tier: Healthy
+  health_tier: Excellent
   error: null
 - name: Microcks
   pcc_slug: microcks
@@ -344,7 +344,7 @@ projects:
 - name: OpenFeature
   pcc_slug: openfeature
   insights_slug_used: openfeature
-  health_tier: Healthy
+  health_tier: Excellent
   error: null
 - name: OpenFGA
   pcc_slug: openfga
@@ -382,14 +382,14 @@ projects:
   health_tier: Fair
   error: null
 - name: Volcano
-  pcc_slug: Volcano
+  pcc_slug: volcano
   insights_slug_used: Volcano
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: wasmCloud
   pcc_slug: wasmcloud
   insights_slug_used: wasmcloud
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: Aeraki Mesh
   pcc_slug: aerakimesh
@@ -423,7 +423,7 @@ projects:
   error: null
 - name: Apicurio Registry
   pcc_slug: apicurio-registry
-  insights_slug_used: apicurio-apicurio-registry
+  insights_slug_used: apicurio-registry
   health_tier: Healthy
   error: null
 - name: Armada
@@ -434,7 +434,7 @@ projects:
 - name: Athenz
   pcc_slug: athenz
   insights_slug_used: athenz
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: Atlantis
   pcc_slug: atlantis
@@ -447,7 +447,7 @@ projects:
   health_tier: Fair
   error: null
 - name: BFE
-  pcc_slug: BFE
+  pcc_slug: bfe
   insights_slug_used: BFE
   health_tier: Concerning
   error: null
@@ -465,6 +465,11 @@ projects:
   pcc_slug: cadence
   insights_slug_used: cadence
   health_tier: Healthy
+  error: null
+- name: CAIPE
+  pcc_slug: caipe
+  insights_slug_used: caipe
+  health_tier: Fair
   error: null
 - name: Capsule
   pcc_slug: capsule
@@ -524,7 +529,7 @@ projects:
 - name: Connect RPC
   pcc_slug: connect
   insights_slug_used: connect
-  health_tier: Excellent
+  health_tier: Healthy
   error: null
 - name: container2wasm
   pcc_slug: container2wasm
@@ -569,7 +574,7 @@ projects:
 - name: Dex
   pcc_slug: dex
   insights_slug_used: dex
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: Distribution
   pcc_slug: cncf-distribution
@@ -584,7 +589,7 @@ projects:
 - name: easegress
   pcc_slug: easegress
   insights_slug_used: easegress
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: Eraser
   pcc_slug: eraser
@@ -599,7 +604,7 @@ projects:
 - name: Headlamp
   pcc_slug: headlamp
   insights_slug_used: headlamp
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: Higress
   pcc_slug: higress
@@ -619,7 +624,7 @@ projects:
 - name: HwameiStor
   pcc_slug: hwameistor
   insights_slug_used: hwameistor
-  health_tier: Concerning
+  health_tier: Fair
   error: null
 - name: Hyperlight
   pcc_slug: hyperlight
@@ -649,7 +654,7 @@ projects:
 - name: k3s
   pcc_slug: k3s
   insights_slug_used: k3s
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: K8sGPT
   pcc_slug: k8sgpt
@@ -659,12 +664,12 @@ projects:
 - name: K8up
   pcc_slug: k8up
   insights_slug_used: k8up
-  health_tier: Concerning
+  health_tier: Critical
   error: null
 - name: kagent
   pcc_slug: kagent
   insights_slug_used: kagent
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: KAI Scheduler
   pcc_slug: kai-scheduler
@@ -679,7 +684,7 @@ projects:
 - name: Kanister
   pcc_slug: kanister
   insights_slug_used: kanister
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: kbind
   pcc_slug: kbind
@@ -689,12 +694,12 @@ projects:
 - name: KCL
   pcc_slug: kcl
   insights_slug_used: kcl
-  health_tier: Concerning
+  health_tier: Fair
   error: null
 - name: kcp
   pcc_slug: kcp
   insights_slug_used: kcp
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: Kepler
   pcc_slug: kepler
@@ -704,7 +709,7 @@ projects:
 - name: Keylime
   pcc_slug: keylime
   insights_slug_used: keylime
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: kgateway
   pcc_slug: kgateway
@@ -754,7 +759,7 @@ projects:
 - name: kube-burner
   pcc_slug: kube-burner
   insights_slug_used: kube-burner
-  health_tier: Concerning
+  health_tier: Fair
   error: null
 - name: Kube-OVN
   pcc_slug: kube-ovn
@@ -789,7 +794,7 @@ projects:
 - name: KubeElasti
   pcc_slug: kubeelasti
   insights_slug_used: kubeelasti
-  health_tier: Excellent
+  health_tier: Healthy
   error: null
 - name: KubeFleet
   pcc_slug: kubefleet
@@ -804,7 +809,7 @@ projects:
 - name: Kubernetes AI Toolchain Operator (KAITO)
   pcc_slug: kaito
   insights_slug_used: kaito
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: KubeSlice
   pcc_slug: kubeslice
@@ -849,12 +854,17 @@ projects:
 - name: Logging Operator
   pcc_slug: logging-operator
   insights_slug_used: logging-operator
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: LoxiLB
   pcc_slug: loxilb
   insights_slug_used: loxilb
-  health_tier: Healthy
+  health_tier: Fair
+  error: null
+- name: MatrixHub
+  pcc_slug: matrixhub
+  insights_slug_used: matrixhub
+  health_tier: Fair
   error: null
 - name: Meshery
   pcc_slug: meshery
@@ -914,7 +924,7 @@ projects:
 - name: OpenFunction
   pcc_slug: openfunction
   insights_slug_used: openfunction
-  health_tier: Concerning
+  health_tier: Critical
   error: null
 - name: openGemini
   pcc_slug: opengemini
@@ -929,7 +939,7 @@ projects:
 - name: OpenRL
   pcc_slug: openrl
   insights_slug_used: openrl
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: OpenTofu
   pcc_slug: opentf
@@ -1004,7 +1014,7 @@ projects:
 - name: Praxis
   pcc_slug: praxis
   insights_slug_used: praxis
-  health_tier: Excellent
+  health_tier: Healthy
   error: null
 - name: Radius
   pcc_slug: radius
@@ -1024,7 +1034,7 @@ projects:
 - name: Schema Driven Configuration
   pcc_slug: schema-driven-configuration
   insights_slug_used: schema-driven-configuration
-  health_tier: Unavailable
+  health_tier: Healthy
   error: null
 - name: SchemaHero
   pcc_slug: schemahero
@@ -1074,7 +1084,7 @@ projects:
 - name: Spin
   pcc_slug: spin
   insights_slug_used: spin
-  health_tier: Healthy
+  health_tier: Fair
   error: null
 - name: stacker
   pcc_slug: stacker
@@ -1118,13 +1128,18 @@ projects:
   error: null
 - name: Velero
   pcc_slug: velero
-  insights_slug_used: velero-io-velero
+  insights_slug_used: velero
   health_tier: Excellent
   error: null
 - name: Virtual Kubelet
   pcc_slug: virtualkubelet
   insights_slug_used: virtualkubelet
   health_tier: Concerning
+  error: null
+- name: vm-api
+  pcc_slug: vm-api
+  insights_slug_used: vm-api
+  health_tier: Healthy
   error: null
 - name: VS Code Kubernetes Tools
   pcc_slug: vscodekubernetestools
@@ -1134,17 +1149,17 @@ projects:
 - name: WasmEdge Runtime
   pcc_slug: wasmedge-runtime
   insights_slug_used: wasmedge-runtime
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: werf
   pcc_slug: werf
   insights_slug_used: werf
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: xRegistry
   pcc_slug: xregistry
   insights_slug_used: xregistry
-  health_tier: Fair
+  health_tier: Healthy
   error: null
 - name: Youki
   pcc_slug: youki
@@ -1158,14 +1173,16 @@ projects:
   error: null
 - name: <QHTTPX>
   pcc_slug: null
-  insights_slug_used: qhttpx
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: agent-airlock
   pcc_slug: null
-  insights_slug_used: agent-airlock
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: agentregistry
   pcc_slug: null
   insights_slug_used: agentregistry
@@ -1173,29 +1190,28 @@ projects:
   error: null
 - name: AIBrix
   pcc_slug: null
-  insights_slug_used: aibrix
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: BLAFS
   pcc_slug: null
-  insights_slug_used: blafs
-  health_tier: Unavailable
-  error: null
-- name: CAIPE
-  pcc_slug: null
-  insights_slug_used: caipe
-  health_tier: Fair
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: CNCF Toolbox
   pcc_slug: null
-  insights_slug_used: cncf-toolbox
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: Conveyor CI
   pcc_slug: null
-  insights_slug_used: conveyor-ci
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: Cruise
   pcc_slug: null
   insights_slug_used: cruise
@@ -1203,28 +1219,31 @@ projects:
   error: null
 - name: CubeCOS
   pcc_slug: null
-  insights_slug_used: cubecos
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: DevOps AI Toolkit
   pcc_slug: null
-  insights_slug_used: devops-ai-toolkit
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: Dexfile
   pcc_slug: null
-  insights_slug_used: dexfile
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: Gthulhu
   pcc_slug: null
   insights_slug_used: gthulhu
-  health_tier: Excellent
+  health_tier: Healthy
   error: null
 - name: gVisor
   pcc_slug: null
   insights_slug_used: google-gvisor
-  health_tier: Healthy
+  health_tier: Excellent
   error: null
 - name: Inference Gateway
   pcc_slug: null
@@ -1244,28 +1263,24 @@ projects:
 - name: ksctl
   pcc_slug: null
   insights_slug_used: ksctl
-  health_tier: Fair
+  health_tier: Concerning
   error: null
 - name: KubeRay
   pcc_slug: null
   insights_slug_used: kuberay
   health_tier: Healthy
   error: null
-- name: MatrixHub
-  pcc_slug: null
-  insights_slug_used: matrixhub-ai-matrixhub
-  health_tier: Fair
-  error: null
 - name: Michelangelo
   pcc_slug: null
-  insights_slug_used: michelangelo
-  health_tier: Unavailable
+  insights_slug_used: michelangelo-ai
+  health_tier: Fair
   error: null
 - name: Modelplane
   pcc_slug: null
-  insights_slug_used: modelplane
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: OpenShell
   pcc_slug: null
   insights_slug_used: openshell
@@ -1279,19 +1294,22 @@ projects:
   http_status_last: 404
 - name: RollingZero
   pcc_slug: null
-  insights_slug_used: rollingzero
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: SecureBuild
   pcc_slug: null
-  insights_slug_used: securebuild
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: SemaMesh
   pcc_slug: null
-  insights_slug_used: semamesh
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: Sermant
   pcc_slug: null
   insights_slug_used: sermant
@@ -1304,268 +1322,160 @@ projects:
   error: null
 - name: Terrascan
   pcc_slug: null
-  insights_slug_used: terrascan
-  health_tier: Unavailable
-  error: null
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
 - name: Unbounded
-  pcc_slug: null
-  insights_slug_used: unbounded
-  health_tier: Unavailable
-  error: null
-- name: vm-api
-  pcc_slug: null
-  insights_slug_used: vm-api
-  health_tier: Fair
-  error: null
-- name: Zeish
-  pcc_slug: null
-  insights_slug_used: zeish
-  health_tier: Unavailable
-  error: null
-- name: Agent Sandbox
-  pcc_slug: null
-  insights_slug_used: agent-sandbox
-  health_tier: Unavailable
-  error: null
-- name: Brigade
-  pcc_slug: null
-  insights_slug_used: brigade
-  health_tier: Archived
-  error: null
-- name: Cluster API Provider for CloudStack(CAPC)
   pcc_slug: null
   insights_slug_used: null
   health_tier: null
   error: not_found
   http_status_last: 404
-- name: CNCF Standards & Specifications
+- name: Zeish
   pcc_slug: null
-  insights_slug_used: cncf-standards-specifications
-  health_tier: Unavailable
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
+- name: Agent Sandbox
+  pcc_slug: agent-sandbox
+  insights_slug_used: null
+  health_tier: null
+  error: not_found
+  http_status_last: 404
+- name: Brigade
+  pcc_slug: brigade
+  insights_slug_used: brigade
+  health_tier: Archived
   error: null
 - name: CNI-Genie
-  pcc_slug: null
+  pcc_slug: cni-genie
   insights_slug_used: cni-genie
   health_tier: Archived
   error: null
 - name: Curiefense
-  pcc_slug: null
+  pcc_slug: curiefense
   insights_slug_used: curiefense
   health_tier: Archived
   error: null
 - name: Curve
-  pcc_slug: null
+  pcc_slug: curve
   insights_slug_used: curve
   health_tier: Archived
   error: null
-- name: deploy-sh
-  pcc_slug: null
-  insights_slug_used: deploy-sh
-  health_tier: Unavailable
-  error: null
 - name: Devstream
-  pcc_slug: null
+  pcc_slug: devstream
   insights_slug_used: devstream
   health_tier: Archived
   error: null
-- name: EGo
-  pcc_slug: null
-  insights_slug_used: ego
-  health_tier: Unavailable
-  error: null
 - name: FabEdge
-  pcc_slug: null
+  pcc_slug: fabedge
   insights_slug_used: fabedge
   health_tier: Archived
   error: null
 - name: Fonio
-  pcc_slug: null
+  pcc_slug: ingraind
   insights_slug_used: ingraind
   health_tier: Archived
   error: null
 - name: Hexa
-  pcc_slug: null
+  pcc_slug: hexa
   insights_slug_used: hexa
   health_tier: Archived
   error: null
-- name: IO Flow
-  pcc_slug: null
-  insights_slug_used: io-flow
-  health_tier: Unavailable
-  error: null
-- name: joylive-agent
-  pcc_slug: null
-  insights_slug_used: joylive-agent
-  health_tier: Unavailable
-  error: null
-- name: Kepimetheus
-  pcc_slug: null
-  insights_slug_used: kepimetheus
-  health_tier: Unavailable
-  error: null
 - name: Keptn
-  pcc_slug: null
+  pcc_slug: keptn
   insights_slug_used: keptn
   health_tier: Archived
   error: null
-- name: Ketch
-  pcc_slug: null
-  insights_slug_used: ketch
-  health_tier: Unavailable
-  error: null
-- name: KLTS
-  pcc_slug: null
-  insights_slug_used: klts
-  health_tier: Unavailable
-  error: null
 - name: Krator
-  pcc_slug: null
+  pcc_slug: krator
   insights_slug_used: krator
   health_tier: Archived
   error: null
 - name: Krustlet
-  pcc_slug: null
+  pcc_slug: krustlet
   insights_slug_used: krustlet
   health_tier: Archived
   error: null
-- name: KSail
-  pcc_slug: null
-  insights_slug_used: ksail
-  health_tier: Unavailable
-  error: null
 - name: KubeDL
-  pcc_slug: null
+  pcc_slug: kubedl
   insights_slug_used: kubedl
   health_tier: Archived
   error: null
-- name: Lagoon
-  pcc_slug: null
-  insights_slug_used: lagoon
-  health_tier: Unavailable
-  error: null
-- name: MarbleRun
-  pcc_slug: null
-  insights_slug_used: marblerun
-  health_tier: Unavailable
-  error: null
-- name: Matos
-  pcc_slug: null
-  insights_slug_used: matos
-  health_tier: Unavailable
-  error: null
 - name: Merbridge
-  pcc_slug: null
+  pcc_slug: merbridge
   insights_slug_used: merbridge
   health_tier: Archived
   error: null
 - name: Nocalhost
-  pcc_slug: null
+  pcc_slug: nocalhost
   insights_slug_used: nocalhost
   health_tier: Archived
   error: null
 - name: Open Service Mesh
-  pcc_slug: null
+  pcc_slug: osm
   insights_slug_used: OSM
   health_tier: Archived
   error: null
 - name: OpenELB
-  pcc_slug: null
+  pcc_slug: openelb
   insights_slug_used: openelb
   health_tier: Archived
   error: null
 - name: OpenMetrics
-  pcc_slug: null
+  pcc_slug: openmetrics
   insights_slug_used: openmetrics
   health_tier: Archived
   error: null
 - name: OpenTracing
-  pcc_slug: null
+  pcc_slug: opentracing
   insights_slug_used: opentracing
   health_tier: Archived
   error: null
-- name: pallet
-  pcc_slug: null
-  insights_slug_used: pallet
-  health_tier: Unavailable
-  error: null
 - name: Pravega
-  pcc_slug: null
+  pcc_slug: pravega
   insights_slug_used: pravega
   health_tier: Archived
   error: null
-- name: rainforest
-  pcc_slug: null
-  insights_slug_used: rainforest
-  health_tier: Unavailable
-  error: null
 - name: RKT
-  pcc_slug: null
+  pcc_slug: rkt
   insights_slug_used: rkt
   health_tier: Archived
   error: null
 - name: sealer
-  pcc_slug: null
+  pcc_slug: sealer
   insights_slug_used: sealer
   health_tier: Archived
   error: null
 - name: Service Mesh Interface
-  pcc_slug: null
+  pcc_slug: smi
   insights_slug_used: smi
   health_tier: Archived
   error: null
-- name: Silver Surfer
-  pcc_slug: null
-  insights_slug_used: silver-surfer
-  health_tier: Unavailable
-  error: null
 - name: skooner
-  pcc_slug: null
+  pcc_slug: k8dash
   insights_slug_used: k8dash
   health_tier: Archived
   error: null
 - name: SuperEdge
-  pcc_slug: null
+  pcc_slug: superedge
   insights_slug_used: superedge
   health_tier: Archived
   error: null
-- name: Tarian
-  pcc_slug: null
-  insights_slug_used: tarian
-  health_tier: Unavailable
-  error: null
 - name: Teller
-  pcc_slug: null
+  pcc_slug: teller
   insights_slug_used: teller
   health_tier: Archived
   error: null
-- name: test
-  pcc_slug: null
-  insights_slug_used: null
-  health_tier: null
-  error: not_found
-  http_status_last: 404
-- name: Turnbuckle
-  pcc_slug: null
-  insights_slug_used: turnbuckle
-  health_tier: Unavailable
-  error: null
 - name: Vineyard
-  pcc_slug: null
+  pcc_slug: vineyard
   insights_slug_used: vineyard
   health_tier: Archived
   error: null
-- name: Wasm Mock Server
-  pcc_slug: null
-  insights_slug_used: wasm-mock-server
-  health_tier: Unavailable
-  error: null
 - name: Xline
-  pcc_slug: null
+  pcc_slug: xline
   insights_slug_used: xline
   health_tier: Archived
-  error: null
-- name: Yoke
-  pcc_slug: null
-  insights_slug_used: yoke
-  health_tier: Unavailable
   error: null
