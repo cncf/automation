@@ -81,7 +81,7 @@ func run(cmd *cobra.Command, argv []string) error {
 	imageName := fmt.Sprintf("%s-%s-%s-gha-image", args.os, args.osVersion, args.arch)
 
 	githubClient := github.NewClient(nil)
-	releases, _, err := githubClient.Repositories.ListReleases(context.Background(), "actions", "runner-images", nil)
+	releases, _, err := githubClient.Repositories.ListReleases(context.Background(), "actions", "runner-images", &github.ListOptions{PerPage: 100})
 	if err != nil {
 		log.Fatalf("Failed to list releases: %s\n", err)
 	}
