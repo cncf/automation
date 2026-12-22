@@ -17,8 +17,8 @@ node_cidr                 = "10.0.10.0/23"
 max_pods_per_node         = 50
 deploy_ingress            = true
 
-control_plane_k8s_version   = "v1.37.0"
-nodepool_k8s_version        = "v1.37.0"
+control_plane_k8s_version   = "v1.37.1"
+nodepool_k8s_version        = "v1.37.1"
 regional_service_cidr_label = "all-sjc-services-in-oracle-services-network"
 
 # CIDR_BLOCK   : is overriden to node_cidr in networks.tf file
