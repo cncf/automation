@@ -57,11 +57,11 @@ spec:
           cveRefresher:
             resources:
               requests:
-                cpu: 200m
-                memory: 512Mi
+                cpu: 500m
+                memory: 1Gi
               limits:
                 cpu: 1000m
-                memory: 1Gi
+                memory: 2Gi
           gitSync:
             enabled: false
           sbomSource:
