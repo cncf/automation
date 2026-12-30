@@ -110,12 +110,43 @@ func (d *markdown) replaceBlock(heading, prefix string, block []string) error {
 		return fmt.Errorf("section %q: expected one list or table starting with %q, found %d", heading, prefix, blocks)
 	}
 	for i := first; i < last; i++ {
-		if strings.Contains(d.lines[i], "<!--") && !slices.Contains(block, d.lines[i]) {
-			return fmt.Errorf("line %d: a comment would be lost; move or remove it first", i+1)
+		if !slices.Contains(block, d.lines[i]) {
+			if err := d.noComment(i); err != nil {
+				return err
+			}
 		}
+	}
+	if old := d.lines[first]; strings.HasPrefix(old, "|") && strings.HasPrefix(block[0], "|") && !sameCells(old, block[0]) {
+		return fmt.Errorf("line %d: expected a table with the columns %s", first+1, block[0])
 	}
 	d.lines = slices.Replace(d.lines, first, last, block...)
 	return nil
+}
+
+// noComment returns an error if a line that is about to change has a comment.
+func (d *markdown) noComment(i int) error {
+	if strings.Contains(d.lines[i], "<!--") {
+		return fmt.Errorf("line %d: a comment would be lost; move or remove it first", i+1)
+	}
+	return nil
+}
+
+// setLine changes one line.
+func (d *markdown) setLine(i int, line string) error {
+	if d.lines[i] == line {
+		return nil
+	}
+	if err := d.noComment(i); err != nil {
+		return err
+	}
+	d.lines[i] = line
+	return nil
+}
+
+func sameCells(x, y string) bool {
+	return slices.EqualFunc(tableCells(x), tableCells(y), func(a, b string) bool {
+		return strings.TrimSpace(a) == strings.TrimSpace(b)
+	})
 }
 
 func bullets(lines []string) []string {
@@ -545,7 +576,9 @@ func (d *markdown) contributeTAGs(cfg CommitteesConfig, toc Committee, book *nam
 			if at < 0 {
 				return fmt.Errorf("section %q has no line starting with %q", heading, prefix)
 			}
-			d.lines[at] = prefix + value
+			if err := d.setLine(at, prefix+value); err != nil {
+				return err
+			}
 		}
 	}
 	return nil
@@ -610,14 +643,18 @@ func GenerateLiaisonTables(current []byte, cfg CommitteesConfig, names LeaderNam
 				i, ok = j, true
 			}
 			if ok {
-				if cells := tableCells(doc.lines[i]); len(cells) > 1 {
-					slug = strings.TrimSpace(cells[1])
+				cells := tableCells(doc.lines[i])
+				if len(cells) != 4 {
+					return nil, fmt.Errorf("line %d: expected a row with four columns", i+1)
 				}
+				slug = strings.TrimSpace(cells[1])
 			}
 			line := fmt.Sprintf("| %s | %s | %s | %s |", c.Name, slug,
 				cmp.Or(strings.Join(people, ", "), "(no TOC liaison listed)"), cmp.Or(strings.Join(handles, ", "), "—"))
 			if ok {
-				doc.lines[i] = line
+				if err := doc.setLine(i, line); err != nil {
+					return nil, err
+				}
 			} else {
 				added = append(added, line)
 			}

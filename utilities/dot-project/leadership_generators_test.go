@@ -389,9 +389,13 @@ func TestGenerateTAGEmeritus(t *testing.T) {
 }
 
 func TestGenerateContributePage(t *testing.T) {
-	const table = "| Name |\n|---|\n| Old |\n"
+	const (
+		members    = "| Name | GitHub | Term | Appointment Type | Role |\n|---|\n| Old |\n"
+		alternates = "| Name | GitHub | Term | Appointment Type |\n|---|\n| Old |\n"
+		leaders    = "| Name | GitHub | Organization | Term |\n|---|\n| Old |\n"
+	)
 	tests := []struct{ page, current, want string }{
-		{"toc", "## Current TOC Members\n\n" + table + "\n### TOC Alternates\n\n" + table + "\nText\n",
+		{"toc", "## Current TOC Members\n\n" + members + "\n### TOC Alternates\n\n" + alternates + "\nText\n",
 			`## Current TOC Members
 
 | Name | GitHub | Term | Appointment Type | Role |
@@ -410,7 +414,7 @@ Text
 `},
 		{"tags", "### TAG One\n\n**Focus**: x\n\n**Leadership**: ?\n**TOC Liaisons**: ?\n\n### Other\n",
 			"### TAG One\n\n**Focus**: x\n\n**Leadership**: 1 Chair, 1 Tech Lead  \n**TOC Liaisons**: Mia\\_M ([@Mia](https://github.com/Mia)), Zoe Z ([@zoe](https://github.com/zoe))\n\n### Other\n"},
-		{"tag-one", "### Chairs\n\n" + table + "\n### Tech Leads\n\n" + table + "\n### TOC Liaisons\n\n- Old\n",
+		{"tag-one", "### Chairs\n\n" + leaders + "\n### Tech Leads\n\n" + leaders + "\n### TOC Liaisons\n\n- Old\n",
 			`### Chairs
 
 | Name | GitHub | Organization | Term |
@@ -658,9 +662,36 @@ func TestSnapshotFormerLeaders(t *testing.T) {
 	}
 }
 
-func TestMarkdownCommentIsKept(t *testing.T) {
-	_, err := GenerateTOCReadme([]byte(swap(t, readmeFixture, "* **List** (y)", "* **List** (y) <!-- note -->")), editLeaders(t), leadersNamesFixture())
-	wantError(t, err, "a comment would be lost")
+// Comments and columns that people added are never dropped silently.
+func TestMarkdownAdditionsAreKept(t *testing.T) {
+	const liaisons = "### TAGs\n\n| Group | Slug | L | H |\n| :--- | :--- | :--- | :--- |\n| TAG One | `custom` | Old | `@old` |\n" +
+		"\n### TCGs\n\n| Group | Slug | L | H |\n| :--- | :--- | :--- | :--- |\n| By hand | x | y | z |\n"
+	const tags = "### TAG One\n\n**Leadership**: 9 Chairs, 1 Tech Lead  \n**TOC Liaisons**: x\n"
+	const tag = "### Chairs\n\n| Name | GitHub | Organization | Term |\n|------|--------|--------------|------|\n| Old | x | y | z |\n" +
+		"\n### Tech Leads\n\n" + noneListed + "\n\n### TOC Liaisons\n\n- Old\n"
+	cfg, names := editLeaders(t), leadersNamesFixture()
+	readme := func(b []byte) error { _, err := GenerateTOCReadme(b, cfg, names); return err }
+	tables := func(b []byte) error { _, err := GenerateLiaisonTables(b, cfg, names); return err }
+	page := func(name string) func([]byte) error {
+		return func(b []byte) error { _, _, err := GenerateContributePage(b, name, cfg, names); return err }
+	}
+	for _, tt := range []struct {
+		generate          func([]byte) error
+		current, old, new string
+		want              string
+	}{
+		{readme, readmeFixture, "* **List** (y)", "* **List** (y) <!-- note -->", "a comment would be lost"},
+		{tables, liaisons, "| Old | `@old` |", "| Old <!-- note --> | `@old` |", "a comment would be lost"},
+		{tables, liaisons, "| Old | `@old` |", "| Old | `@old` | extra |", "four columns"},
+		{page("tags"), tags, "**TOC Liaisons**: x", "**TOC Liaisons**: x <!-- note -->", "a comment would be lost"},
+		{page("tag-one"), tag, "| Old | x | y | z |", "| Old <!-- note --> | x | y | z |", "a comment would be lost"},
+		{page("tag-one"), tag, "| Organization | Term |", "| Organization | Term | Pronouns |", "expected a table with the columns"},
+	} {
+		if err := tt.generate([]byte(tt.current)); err != nil {
+			t.Errorf("without %q: %v", tt.new, err)
+		}
+		wantError(t, tt.generate([]byte(swap(t, tt.current, tt.old, tt.new))), tt.want)
+	}
 }
 
 func TestTagsListCommentIsKept(t *testing.T) {
