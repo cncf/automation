@@ -210,8 +210,8 @@ func (e *lineEditor) mergeHandles(key, list *yaml.Node, want map[string]string, 
 		}
 		have[handle] = true
 		if _, ok := want[handle]; !ok && (keep == nil || !keep(handle)) {
-			if hasCommentLine(e.lines[start:end]) {
-				return fmt.Errorf("line %d: a comment after %s would be lost; move or remove it first", item.Line, scalarValue(item))
+			if hasLineComment(item) || hasCommentLine(e.lines[start:end]) {
+				return fmt.Errorf("line %d: the comment on %s would be lost; move or remove it first", item.Line, scalarValue(item))
 			}
 			continue
 		}

@@ -161,6 +161,9 @@ func (e *tagsEditor) replace(parent *yaml.Node, list tagsList, members []Committ
 		if len(want) == 0 {
 			return nil
 		}
+		if hasLineComment(key) || hasLineComment(value) {
+			return fmt.Errorf("line %d: the comment on this list would be lost; move or remove it first", key.Line)
+		}
 		indent := strings.Repeat(" ", key.Column-1)
 		text := indent + list.key + ":\n"
 		for _, p := range want {
@@ -175,7 +178,7 @@ func (e *tagsEditor) replace(parent *yaml.Node, list tagsList, members []Committ
 
 	first, last := value.Content[0].Line-1, lastLine(value)
 	if len(want) == 0 {
-		if hasLineComment(value) || hasCommentLine(e.lines[key.Line-1:last]) {
+		if hasLineComment(key) || hasLineComment(value) || hasCommentLine(e.lines[key.Line-1:last]) {
 			return fmt.Errorf("line %d: a comment in this list would be lost; move or remove it first", key.Line)
 		}
 		e.edit(key.Line-1, last, strings.Repeat(" ", key.Column-1)+list.key+": []\n")

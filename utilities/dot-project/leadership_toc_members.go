@@ -216,15 +216,17 @@ func (e *tocMembersEditor) correct(item *yaml.Node, m CommitteeMember) error {
 		k, v := mapEntry(item, f[0])
 		switch {
 		case k == nil && f[0] == "role" && f[1] != "":
-			after, _ := mapEntry(item, "appointment")
+			after, appointment := mapEntry(item, "appointment")
 			if after == nil {
 				return fmt.Errorf("line %d: entry has no appointment", item.Line)
 			}
 			// appointment may be corrected as well, so both go in one edit.
 			e.edits = dropEdit(e.edits, after.Line-1)
 			indent := strings.Repeat(" ", after.Column-1)
-			e.edit(after.Line-1, after.Line, indent+"appointment: "+fields[4][1]+"\n"+indent+"role: "+f[1]+"\n")
+			e.edit(after.Line-1, after.Line, indent+"appointment: "+fields[4][1]+lineComment(appointment)+"\n"+indent+"role: "+f[1]+"\n")
 		case k == nil:
+		case f[1] == "" && lineComment(v) != "":
+			return fmt.Errorf("line %d: the comment on %s would be lost; move or remove it first", k.Line, f[0])
 		case f[1] == "":
 			e.edit(k.Line-1, k.Line, "")
 		default:
@@ -234,11 +236,19 @@ func (e *tocMembersEditor) correct(item *yaml.Node, m CommitteeMember) error {
 			}
 			if scalarValue(v) != plain {
 				line := e.lines[k.Line-1]
-				e.edit(k.Line-1, k.Line, line[:k.Column-1]+f[0]+": "+f[1]+"\n")
+				e.edit(k.Line-1, k.Line, line[:k.Column-1]+f[0]+": "+f[1]+lineComment(v)+"\n")
 			}
 		}
 	}
 	return nil
+}
+
+// lineComment returns the comment after a value, ready to follow a new one.
+func lineComment(v *yaml.Node) string {
+	if v.LineComment == "" {
+		return ""
+	}
+	return " " + v.LineComment
 }
 
 func dropEdit(edits []lineEdit, start int) []lineEdit {

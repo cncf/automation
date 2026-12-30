@@ -109,6 +109,11 @@ func (d *markdown) replaceBlock(heading, prefix string, block []string) error {
 	if blocks != 1 {
 		return fmt.Errorf("section %q: expected one list or table starting with %q, found %d", heading, prefix, blocks)
 	}
+	for i := first; i < last; i++ {
+		if strings.Contains(d.lines[i], "<!--") && !slices.Contains(block, d.lines[i]) {
+			return fmt.Errorf("line %d: a comment would be lost; move or remove it first", i+1)
+		}
+	}
 	d.lines = slices.Replace(d.lines, first, last, block...)
 	return nil
 }
@@ -568,11 +573,16 @@ func GenerateLiaisonTables(current []byte, cfg CommitteesConfig, names LeaderNam
 		if !found {
 			return nil, fmt.Errorf("heading %q not found", s.heading)
 		}
-		row, last := make(map[string]int), -1
+		row, bySlug, last := make(map[string]int), make(map[string][]int), -1
 		for i := start; i < end; i++ {
 			if strings.HasPrefix(doc.lines[i], "|") {
 				last = i
-				row[strings.TrimSpace(tableCells(doc.lines[i])[0])] = i
+				cells := tableCells(doc.lines[i])
+				row[strings.TrimSpace(cells[0])] = i
+				if len(cells) > 1 {
+					s := strings.TrimSpace(cells[1])
+					bySlug[s] = append(bySlug[s], i)
+				}
 			}
 		}
 		if last < 0 {
@@ -591,7 +601,14 @@ func GenerateLiaisonTables(current []byte, cfg CommitteesConfig, names LeaderNam
 			if s.typ == committeeTypeTAG {
 				slug = "`tag/" + strings.TrimPrefix(c.ID, "tag-") + "`"
 			}
+			// A renamed committee is found by its slug, which stays the same.
 			i, ok := row[c.Name]
+			for _, j := range bySlug[slug] {
+				if ok && i != j {
+					return nil, fmt.Errorf("lines %d and %d are both for %s; remove one", i+1, j+1, c.ID)
+				}
+				i, ok = j, true
+			}
 			if ok {
 				if cells := tableCells(doc.lines[i]); len(cells) > 1 {
 					slug = strings.TrimSpace(cells[1])

@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+
+	"gopkg.in/yaml.v3"
 )
 
 const leadersCommitteesFixture = `schema_version: "1.0.0"
@@ -209,8 +211,12 @@ func TestGeneratePeopleConfigEmptyTeam(t *testing.T) {
 	maintained := swap(t, current, "    members: # leads\n", "    maintainers: [Tess]\n    members: # leads\n")
 	checkGenerated(t, maintained, swap(t, empty, "    members: [] # leads\n", "    maintainers: [Tess]\n    members: [] # leads\n"), generate(editLeaders(t)))
 
+	// A comment on someone who leaves is not dropped silently.
+	_, err := GeneratePeopleConfig([]byte(swap(t, current, "- former\n", "- former # note\n")), editLeaders(t))
+	wantError(t, err, "the comment on former would be lost")
+
 	// The TOC teams are never emptied.
-	_, err := GeneratePeopleConfig([]byte(current+"  - name: cncf-toc\n    members:\n      - zoe\n"), editLeaders(t))
+	_, err = GeneratePeopleConfig([]byte(current+"  - name: cncf-toc\n    members:\n      - zoe\n"), editLeaders(t))
 	wantError(t, err, "no TOC role in committees.yaml lists team cncf-toc")
 }
 
@@ -455,6 +461,13 @@ func TestGenerateLiaisonTables(t *testing.T) {
 	cfg := editLeaders(t)
 	checkGenerated(t, current, want, func(b []byte) ([]byte, error) { return GenerateLiaisonTables(b, cfg, leadersNamesFixture()) })
 
+	// A renamed TCG keeps its row, which is found by the slug.
+	renamed := editLeaders(t, fixtureEdit{"name: TCG AI", "name: TCG Intelligence"})
+	checkGenerated(t, want, swap(t, want, "| TCG AI |", "| TCG Intelligence |"),
+		func(b []byte) ([]byte, error) { return GenerateLiaisonTables(b, renamed, leadersNamesFixture()) })
+	_, err := GenerateLiaisonTables([]byte(swap(t, want, "| By hand | x |", "| By hand | `tcg-ai` |")), cfg, leadersNamesFixture())
+	wantError(t, err, "are both for tcg-ai")
+
 	// A role nobody holds is shown as vacant, and is filled in again later.
 	vacant := swap(t, want, "Vice Chair (`@adam`)", "Vice Chair (vacant)")
 	noViceChair := editLeaders(t, fixtureEdit{"github: adam, role: vice-chair,", "github: adam,"})
@@ -520,6 +533,17 @@ func TestGenerateTOCMembers(t *testing.T) {
 	// Keys may be quoted.
 	quoted := swap(t, tocMembersFixture, `    - name: "Zoe Z"`, `    - "name": "Old Name"`)
 	checkGenerated(t, quoted, want, generate(editLeaders(t)))
+
+	// Comments after a value stay when it changes, and stop the run when the
+	// field goes away.
+	commented := swap(t, tocMembersFixture, `    - name: "Zoe Z"`, `    - name: "Old Name" # note`)
+	commented = swap(t, commented, "      start_date: \"2026-05-12\"\n      appointment: GB-appointed\n", "      start_date: \"2026-05-12\"\n      appointment: GB-appointed # seat\n")
+	wantCommented := swap(t, want, `    - name: "Zoe Z"`, `    - name: "Zoe Z" # note`)
+	wantCommented = swap(t, wantCommented, "      appointment: EndUser-appointed\n", "      appointment: EndUser-appointed # seat\n")
+	checkGenerated(t, commented, wantCommented, generate(editLeaders(t)))
+	_, err := generate(editLeaders(t, fixtureEdit{"github: zoe, role: chair,", "github: zoe,"}))(
+		[]byte(swap(t, tocMembersFixture, "      role: Chair\n", "      role: Chair # note\n")))
+	wantError(t, err, "the comment on role would be lost")
 
 	// An election: two members start a new term on the same day in a new year.
 	elected := editLeaders(t,
@@ -616,5 +640,30 @@ func TestSnapshotFormerLeaders(t *testing.T) {
 	// fixture itself has gone (TOC) and past (TAG).
 	if want := "gone new-tag new-toc old-tag past"; got != want {
 		t.Errorf("former leaders = %q, want %q", got, want)
+	}
+}
+
+func TestMarkdownCommentIsKept(t *testing.T) {
+	_, err := GenerateTOCReadme([]byte(swap(t, readmeFixture, "* **List** (y)", "* **List** (y) <!-- note -->")), editLeaders(t), leadersNamesFixture())
+	wantError(t, err, "a comment would be lost")
+}
+
+func TestTagsListCommentIsKept(t *testing.T) {
+	member := []CommitteeMember{{GitHub: "carl", Start: "2025-07-01"}}
+	for _, tt := range []struct {
+		text string
+		want []CommitteeMember
+	}{
+		{"chairs: [] # note\n", member},
+		{"chairs: # note\n", member},
+		{"chairs: # note\n  - github: carl\n    name: Carl C\n", nil},
+	} {
+		var doc yaml.Node
+		if err := yaml.Unmarshal([]byte(tt.text), &doc); err != nil {
+			t.Fatal(err)
+		}
+		ed := &tagsEditor{lineEditor{lines: strings.SplitAfter(tt.text, "\n")}, newNameBook(leadersNamesFixture())}
+		err := ed.replace(doc.Content[0], tagsList{key: "chairs"}, tt.want)
+		wantError(t, err, "would be lost")
 	}
 }
