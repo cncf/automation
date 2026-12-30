@@ -42,7 +42,7 @@ func GenerateOwners(current []byte, cfg CommitteesConfig, peopleConfig []byte, g
 
 	ed := &lineEditor{lines: strings.SplitAfter(string(current), "\n")}
 	for key, group := range groups {
-		list := mapValue(doc.Content[0], key)
+		keyNode, list := mapEntry(doc.Content[0], key)
 		if list == nil {
 			return nil, fmt.Errorf("OWNERS has no %s list", key)
 		}
@@ -50,7 +50,7 @@ func GenerateOwners(current []byte, cfg CommitteesConfig, peopleConfig []byte, g
 		if err != nil {
 			return nil, err
 		}
-		if err := ed.mergeHandles(list, want, func(h string) bool { return staff[h] }); err != nil {
+		if err := ed.mergeHandles(keyNode, list, want, func(h string) bool { return staff[h] }, false); err != nil {
 			return nil, fmt.Errorf("%s: %w", key, err)
 		}
 	}

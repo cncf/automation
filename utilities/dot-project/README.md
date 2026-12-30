@@ -356,6 +356,8 @@ The `leadership-generator` tool updates files that list TOC and TAG leaders from
 - Markdown sections are found by their heading. A missing or restructured section stops the run instead of being guessed at.
 - Emeritus lists are only appended to. To retire a TOC member, move them to the committee's emeritus team; to retire a TAG lead, move them to a team named `emeritus-chairs` or `emeritus-tech-leads` with `emeritus: true`.
 - Whoever is listed in a non-emeritus team is current. An expired term does not remove anyone.
+- When a TAG role is removed because nobody holds it, `people-config` empties its GitHub team. The TOC teams are never emptied: that stops the run.
+- In the liaison tables, a TOC chair or vice-chair role that nobody holds is shown as `vacant`.
 - A company of `Individual` is left blank.
 - An invalid `committees.yaml` or a leader without a name stops the run, and nothing is written.
 

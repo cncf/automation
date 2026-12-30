@@ -315,6 +315,27 @@ func (c Committee) emeritusMembers(team string) []CommitteeMember {
 	return out
 }
 
+// tableCells returns the cells of a Markdown table row. A pipe that belongs to
+// a cell is escaped with a backslash, as mdLiteral does.
+func tableCells(row string) []string {
+	row = strings.TrimPrefix(strings.TrimSpace(row), "|")
+	var cells []string
+	start := 0
+	for i := 0; i < len(row); i++ {
+		switch row[i] {
+		case '\\':
+			i++
+		case '|':
+			cells = append(cells, row[start:i])
+			start = i + 1
+		}
+	}
+	if start < len(row) || len(cells) == 0 {
+		cells = append(cells, row[start:])
+	}
+	return cells
+}
+
 // GenerateTAGEmeritus returns cncf/toc's tags/emeritus_leaders.md with a row
 // added for every former TAG chair and tech lead it does not have yet.
 // Existing rows never change.
@@ -340,7 +361,7 @@ func GenerateTAGEmeritus(current []byte, cfg CommitteesConfig, names LeaderNames
 				continue
 			}
 			last = i
-			cells := strings.Split(strings.Trim(strings.TrimSpace(doc.lines[i]), "|"), "|")
+			cells := tableCells(doc.lines[i])
 			if len(cells) != 2 {
 				return nil, fmt.Errorf("section %q: line %d does not have two columns", s.heading, i+1)
 			}
@@ -526,8 +547,8 @@ func (d *markdown) contributeTAGs(cfg CommitteesConfig, toc Committee, book *nam
 }
 
 var (
-	chairMention     = regexp.MustCompile("TOC Chair \\(`@[A-Za-z0-9-]+`\\)")
-	viceChairMention = regexp.MustCompile("Vice Chair \\(`@[A-Za-z0-9-]+`\\)")
+	chairMention     = regexp.MustCompile("TOC Chair \\((?:`@[A-Za-z0-9-]+`|vacant)\\)")
+	viceChairMention = regexp.MustCompile("Vice Chair \\((?:`@[A-Za-z0-9-]+`|vacant)\\)")
 )
 
 // GenerateLiaisonTables returns a due-diligence skill reference with the TOC
@@ -551,7 +572,7 @@ func GenerateLiaisonTables(current []byte, cfg CommitteesConfig, names LeaderNam
 		for i := start; i < end; i++ {
 			if strings.HasPrefix(doc.lines[i], "|") {
 				last = i
-				row[strings.TrimSpace(strings.Split(doc.lines[i], "|")[1])] = i
+				row[strings.TrimSpace(tableCells(doc.lines[i])[0])] = i
 			}
 		}
 		if last < 0 {
@@ -566,14 +587,14 @@ func GenerateLiaisonTables(current []byte, cfg CommitteesConfig, names LeaderNam
 			for _, l := range book.leaders(toc.liaisonsTo(c.ID)) {
 				people, handles = append(people, l.Name), append(handles, "`@"+l.GitHub+"`")
 			}
-			slug := "—"
+			slug := "`" + c.ID + "`" // TCGs have no label in cncf/toc
 			if s.typ == committeeTypeTAG {
 				slug = "`tag/" + strings.TrimPrefix(c.ID, "tag-") + "`"
 			}
 			i, ok := row[c.Name]
 			if ok {
-				if cells := strings.Split(doc.lines[i], "|"); len(cells) > 2 {
-					slug = strings.TrimSpace(cells[2])
+				if cells := tableCells(doc.lines[i]); len(cells) > 1 {
+					slug = strings.TrimSpace(cells[1])
 				}
 			}
 			line := fmt.Sprintf("| %s | %s | %s | %s |", c.Name, slug,
@@ -589,14 +610,18 @@ func GenerateLiaisonTables(current []byte, cfg CommitteesConfig, names LeaderNam
 	if err := book.err(); err != nil {
 		return nil, err
 	}
-	out := string(doc.bytes())
+	// An empty role is marked, so that a former holder is not shown as current
+	// and a successor can be filled in later.
+	chair, viceChair := "vacant", "vacant"
 	for _, m := range toc.currentMembers(teamMembers) {
 		switch m.Role {
 		case roleChair:
-			out = chairMention.ReplaceAllString(out, "TOC Chair (`@"+m.GitHub+"`)")
+			chair = "`@" + m.GitHub + "`"
 		case roleViceChair:
-			out = viceChairMention.ReplaceAllString(out, "Vice Chair (`@"+m.GitHub+"`)")
+			viceChair = "`@" + m.GitHub + "`"
 		}
 	}
+	out := chairMention.ReplaceAllString(string(doc.bytes()), "TOC Chair ("+chair+")")
+	out = viceChairMention.ReplaceAllString(out, "Vice Chair ("+viceChair+")")
 	return []byte(out), nil
 }

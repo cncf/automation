@@ -2,15 +2,25 @@ package projects
 
 import (
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 
 	"gopkg.in/yaml.v3"
 )
 
+// tocTeam and tagTeam match the teams in cncf/people that hold only TOC or TAG
+// leaders. They are managed even when no role lists them any more.
+var (
+	tocTeam = regexp.MustCompile(`^cncf-toc(-voters)?$`)
+	tagTeam = regexp.MustCompile(`^tag-.+-(chairs|tech-leads)$`)
+)
+
 // GeneratePeopleConfig returns cncf/people's config.yaml with the members of
 // the TOC and TAG GitHub teams taken from committees.yaml. A team's members
-// are the current holders of every role that lists it. Teams assembled from
+// are the current holders of every role that lists it. A role without members
+// is removed from committees.yaml, so a TAG team that no role lists is emptied:
+// its former members would otherwise keep their access. Teams assembled from
 // other teams (formation, without members) follow on their own and are left
 // alone, as are maintainers and every other team and setting.
 func GeneratePeopleConfig(current []byte, cfg CommitteesConfig) ([]byte, error) {
@@ -41,6 +51,17 @@ func GeneratePeopleConfig(current []byte, cfg CommitteesConfig) ([]byte, error) 
 	if err != nil {
 		return nil, err
 	}
+	for name, team := range teams {
+		if want[name] != nil || mapValue(team, "members") == nil {
+			continue
+		}
+		if tocTeam.MatchString(name) {
+			return nil, fmt.Errorf("no TOC role in committees.yaml lists team %s", name)
+		}
+		if tagTeam.MatchString(name) {
+			want[name] = make(map[string]string)
+		}
+	}
 	names := make([]string, 0, len(want))
 	for name := range want {
 		names = append(names, name)
@@ -53,7 +74,7 @@ func GeneratePeopleConfig(current []byte, cfg CommitteesConfig) ([]byte, error) 
 		if team == nil {
 			return nil, fmt.Errorf("team %s is not in config.yaml", name)
 		}
-		_, members := mapEntry(team, "members")
+		key, members := mapEntry(team, "members")
 		if members == nil {
 			if mapValue(team, "formation") != nil {
 				continue
@@ -65,7 +86,7 @@ func GeneratePeopleConfig(current []byte, cfg CommitteesConfig) ([]byte, error) 
 		for _, h := range scalarList(mapValue(team, "maintainers")) {
 			delete(want[name], strings.ToLower(h))
 		}
-		if err := ed.mergeHandles(members, want[name], nil); err != nil {
+		if err := ed.mergeHandles(key, members, want[name], nil, true); err != nil {
 			return nil, fmt.Errorf("team %s: %w", name, err)
 		}
 	}
@@ -158,12 +179,16 @@ func (e *lineEditor) result() ([]byte, error) {
 
 // mergeHandles makes a list of GitHub handles hold exactly the wanted ones,
 // plus any that keep accepts. Existing lines stay as they are and new handles
-// are inserted alphabetically.
-func (e *lineEditor) mergeHandles(list *yaml.Node, want map[string]string, keep func(string) bool) error {
+// are inserted alphabetically. Unless allowEmpty is set, a list may not lose
+// every leader.
+func (e *lineEditor) mergeHandles(key, list *yaml.Node, want map[string]string, keep func(string) bool, allowEmpty bool) error {
+	if allowEmpty && list.Kind == yaml.SequenceNode && len(list.Content) == 0 {
+		return e.fillEmptyList(key, list, want)
+	}
 	if list.Kind != yaml.SequenceNode || len(list.Content) == 0 || list.Style&yaml.FlowStyle != 0 {
 		return fmt.Errorf("line %d: expected a list with one handle per line", list.Line)
 	}
-	if len(want) == 0 {
+	if len(want) == 0 && !allowEmpty {
 		return fmt.Errorf("line %d: the list would lose every leader", list.Line)
 	}
 	type entry struct{ key, text string }
@@ -176,44 +201,74 @@ func (e *lineEditor) mergeHandles(list *yaml.Node, want map[string]string, keep 
 		if i+1 < len(list.Content) {
 			end = list.Content[i+1].Line - 1
 		}
-		key := strings.ToLower(scalarValue(item))
-		if key == "" {
+		handle := strings.ToLower(scalarValue(item))
+		if handle == "" {
 			return fmt.Errorf("line %d: expected a GitHub handle", item.Line)
 		}
-		if have[key] {
+		if have[handle] {
 			return fmt.Errorf("line %d: %s is listed more than once", item.Line, scalarValue(item))
 		}
-		have[key] = true
-		if _, ok := want[key]; !ok && (keep == nil || !keep(key)) {
+		have[handle] = true
+		if _, ok := want[handle]; !ok && (keep == nil || !keep(handle)) {
 			if hasCommentLine(e.lines[start:end]) {
 				return fmt.Errorf("line %d: a comment after %s would be lost; move or remove it first", item.Line, scalarValue(item))
 			}
 			continue
 		}
-		out = append(out, entry{key, strings.Join(e.lines[start:end], "")})
+		out = append(out, entry{handle, strings.Join(e.lines[start:end], "")})
 	}
 	var added []string
-	for key := range want {
-		if !have[key] {
-			added = append(added, key)
+	for handle := range want {
+		if !have[handle] {
+			added = append(added, handle)
 		}
 	}
 	sort.Strings(added)
 	indent := strings.Repeat(" ", list.Column-1)
-	for _, key := range added {
+	for _, handle := range added {
 		at := len(out)
 		for i, o := range out {
-			if o.key > key {
+			if o.key > handle {
 				at = i
 				break
 			}
 		}
-		out = append(out[:at], append([]entry{{key, indent + "- " + yamlScalar(want[key]) + "\n"}}, out[at:]...)...)
+		out = append(out[:at], append([]entry{{handle, indent + "- " + yamlScalar(want[handle]) + "\n"}}, out[at:]...)...)
+	}
+	if len(out) == 0 {
+		line, colon := e.lines[key.Line-1], key.Column-1+len(key.Value)
+		if first != key.Line || colon >= len(line) || line[colon] != ':' {
+			return fmt.Errorf("line %d: cannot empty the list; set it to [] by hand", key.Line)
+		}
+		e.edit(key.Line-1, last, line[:colon+1]+" []"+line[colon+1:])
+		return nil
 	}
 	var b strings.Builder
 	for _, o := range out {
 		b.WriteString(o.text)
 	}
 	e.edit(first, last, b.String())
+	return nil
+}
+
+// fillEmptyList replaces the [] of an empty list with the wanted handles.
+func (e *lineEditor) fillEmptyList(key, list *yaml.Node, want map[string]string) error {
+	if len(want) == 0 {
+		return nil
+	}
+	before, after, ok := strings.Cut(e.lines[key.Line-1], "[]")
+	if !ok || list.Line != key.Line {
+		return fmt.Errorf("line %d: expected the empty list to be written as []", key.Line)
+	}
+	handles := make([]string, 0, len(want))
+	for h := range want {
+		handles = append(handles, h)
+	}
+	sort.Strings(handles)
+	text := withNewline(strings.TrimRight(before, " ") + after)
+	for _, h := range handles {
+		text += strings.Repeat(" ", key.Column+1) + "- " + yamlScalar(want[h]) + "\n"
+	}
+	e.edit(key.Line-1, key.Line, text)
 	return nil
 }

@@ -234,7 +234,7 @@ func (e *tocMembersEditor) correct(item *yaml.Node, m CommitteeMember) error {
 			}
 			if scalarValue(v) != plain {
 				line := e.lines[k.Line-1]
-				e.edit(k.Line-1, k.Line, line[:strings.Index(line, f[0]+":")]+f[0]+": "+f[1]+"\n")
+				e.edit(k.Line-1, k.Line, line[:k.Column-1]+f[0]+": "+f[1]+"\n")
 			}
 		}
 	}

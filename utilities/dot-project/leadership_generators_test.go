@@ -169,6 +169,51 @@ func TestGeneratePeopleConfig(t *testing.T) {
 	wantError(t, err, "team toc-voters is not in config.yaml")
 }
 
+// When a TAG's last tech lead leaves, the role is removed from committees.yaml.
+// The team must be emptied, and filled again when someone takes the role.
+func TestGeneratePeopleConfigEmptyTeam(t *testing.T) {
+	const teams = `teams:
+  - name: tag-one-chairs
+    members:
+      - carl
+  - name: tag-one-tech-leads
+    members: # leads
+      - former
+      - tess
+    secret: false
+  - name: tag-one-leads
+    formation:
+      - tag-one-tech-leads
+`
+	const tocTeams = `  - name: toc
+    members: [zoe, adam, Mia, alt]
+  - name: toc-voters
+    members: [zoe, adam, Mia]
+`
+	current := strings.Replace(teams+tocTeams, "[zoe, adam, Mia, alt]", "\n      - adam\n      - alt\n      - Mia\n      - zoe", 1)
+	current = strings.Replace(current, "[zoe, adam, Mia]", "\n      - adam\n      - Mia\n      - zoe", 1)
+	generate := func(cfg CommitteesConfig) func([]byte) ([]byte, error) {
+		return func(b []byte) ([]byte, error) { return GeneratePeopleConfig(b, cfg) }
+	}
+	const techLeads = `      - name: tech-leads
+        github_teams: [tag-one-tech-leads, tag-one-leads]
+        members:
+          - {github: tess, elected_by: TOC, start: 2025-07-02}
+`
+	empty := swap(t, current, "    members: # leads\n      - former\n      - tess\n", "    members: [] # leads\n")
+	checkGenerated(t, current, empty, generate(editLeaders(t, fixtureEdit{techLeads, ""})))
+	filled := swap(t, current, "      - former\n      - tess\n", "      - tess\n")
+	checkGenerated(t, empty, filled, generate(editLeaders(t)))
+
+	// The only leader already maintains the team.
+	maintained := swap(t, current, "    members: # leads\n", "    maintainers: [Tess]\n    members: # leads\n")
+	checkGenerated(t, maintained, swap(t, empty, "    members: [] # leads\n", "    maintainers: [Tess]\n    members: [] # leads\n"), generate(editLeaders(t)))
+
+	// The TOC teams are never emptied.
+	_, err := GeneratePeopleConfig([]byte(current+"  - name: cncf-toc\n    members:\n      - zoe\n"), editLeaders(t))
+	wantError(t, err, "no TOC role in committees.yaml lists team cncf-toc")
+}
+
 func TestGenerateOwners(t *testing.T) {
 	const owners = `# header
 approvers:
@@ -329,6 +374,12 @@ func TestGenerateTAGEmeritus(t *testing.T) {
 	want := swap(t, current, "(https://github.com/past)   |\n", "(https://github.com/past)   |\n| TAG One   | [Past P](https://github.com/past)   |\n")
 	cfg := editLeaders(t)
 	checkGenerated(t, current, want, func(b []byte) ([]byte, error) { return GenerateTAGEmeritus(b, cfg, leadersNamesFixture()) })
+
+	// A pipe in a name is escaped, and the row can be read back.
+	names := leadersNamesFixture()
+	names["past"] = LeaderName{Name: "Past|P"}
+	want = swap(t, current, "(https://github.com/past)   |\n", "(https://github.com/past)   |\n| TAG One   | [Past\\|P](https://github.com/past)  |\n")
+	checkGenerated(t, current, want, func(b []byte) ([]byte, error) { return GenerateTAGEmeritus(b, cfg, names) })
 }
 
 func TestGenerateContributePage(t *testing.T) {
@@ -399,10 +450,16 @@ func TestGenerateLiaisonTables(t *testing.T) {
 		"\n### TCGs\n\n| Group | Slug | L | H |\n| :--- | :--- | :--- | :--- |\n| By hand | x | y | z |\n" +
 		"\nAsk the TOC Chair (`@old`) and Vice Chair (`@old`), or TOC Chair for routing.\n"
 	const want = "### TAGs\n\n| Group | Slug | L | H |\n| :--- | :--- | :--- | :--- |\n| TAG One | `custom` | Mia\\_M, Zoe Z | `@Mia`, `@zoe` |\n" +
-		"\n### TCGs\n\n| Group | Slug | L | H |\n| :--- | :--- | :--- | :--- |\n| By hand | x | y | z |\n| TCG AI | — | Zoe Z | `@zoe` |\n" +
+		"\n### TCGs\n\n| Group | Slug | L | H |\n| :--- | :--- | :--- | :--- |\n| By hand | x | y | z |\n| TCG AI | `tcg-ai` | Zoe Z | `@zoe` |\n" +
 		"\nAsk the TOC Chair (`@zoe`) and Vice Chair (`@adam`), or TOC Chair for routing.\n"
 	cfg := editLeaders(t)
 	checkGenerated(t, current, want, func(b []byte) ([]byte, error) { return GenerateLiaisonTables(b, cfg, leadersNamesFixture()) })
+
+	// A role nobody holds is shown as vacant, and is filled in again later.
+	vacant := swap(t, want, "Vice Chair (`@adam`)", "Vice Chair (vacant)")
+	noViceChair := editLeaders(t, fixtureEdit{"github: adam, role: vice-chair,", "github: adam,"})
+	checkGenerated(t, want, vacant, func(b []byte) ([]byte, error) { return GenerateLiaisonTables(b, noViceChair, leadersNamesFixture()) })
+	checkGenerated(t, vacant, want, func(b []byte) ([]byte, error) { return GenerateLiaisonTables(b, cfg, leadersNamesFixture()) })
 }
 
 const tocMembersFixture = `# registry
@@ -459,6 +516,10 @@ func TestGenerateTOCMembers(t *testing.T) {
       appointment: Maintainer-appointed
 `)
 	checkGenerated(t, tocMembersFixture, want, generate(editLeaders(t)))
+
+	// Keys may be quoted.
+	quoted := swap(t, tocMembersFixture, `    - name: "Zoe Z"`, `    - "name": "Old Name"`)
+	checkGenerated(t, quoted, want, generate(editLeaders(t)))
 
 	// An election: two members start a new term on the same day in a new year.
 	elected := editLeaders(t,
