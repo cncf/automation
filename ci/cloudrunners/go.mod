@@ -4,7 +4,7 @@ go 1.27.1
 
 require (
 	cloud.google.com/go/compute/metadata v0.10.0
-	github.com/oracle/oci-go-sdk/v65 v65.134.0
+	github.com/oracle/oci-go-sdk/v65 v65.134.1
 	github.com/spf13/cobra v1.10.2
 	golang.org/x/crypto v0.62.0
 	google.golang.org/api v0.319.0
