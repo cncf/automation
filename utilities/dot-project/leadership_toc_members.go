@@ -223,10 +223,13 @@ func (e *tocMembersEditor) correct(item *yaml.Node, m CommitteeMember) error {
 			// appointment may be corrected as well, so both go in one edit.
 			e.edits = dropEdit(e.edits, after.Line-1)
 			indent := strings.Repeat(" ", after.Column-1)
-			e.edit(after.Line-1, after.Line, indent+"appointment: "+fields[4][1]+lineComment(appointment)+"\n"+indent+"role: "+f[1]+"\n")
+			prefix := e.lines[after.Line-1][:after.Column-1] // "- " if it is the first field
+			e.edit(after.Line-1, after.Line, prefix+"appointment: "+fields[4][1]+lineComment(appointment)+"\n"+indent+"role: "+f[1]+"\n")
 		case k == nil:
 		case f[1] == "" && lineComment(v) != "":
 			return fmt.Errorf("line %d: the comment on %s would be lost; move or remove it first", k.Line, f[0])
+		case f[1] == "" && k == item.Content[0]:
+			return fmt.Errorf("line %d: cannot remove %s, the first field of the entry; move it down first", k.Line, f[0])
 		case f[1] == "":
 			e.edit(k.Line-1, k.Line, "")
 		default:

@@ -545,6 +545,17 @@ func TestGenerateTOCMembers(t *testing.T) {
 		[]byte(swap(t, tocMembersFixture, "      role: Chair\n", "      role: Chair # note\n")))
 	wantError(t, err, "the comment on role would be lost")
 
+	// The first field of an entry carries its list marker.
+	const adam, adamFirst = "    - name: \"Adam A\"\n      github: adam\n      term: \"2026-2028\"\n      start_date: \"2026-05-12\"\n      appointment: GB-appointed\n",
+		"    - appointment: GB-appointed\n      name: \"Adam A\"\n      github: adam\n"
+	got, err := generate(editLeaders(t))([]byte(swap(t, tocMembersFixture, adam, adamFirst)))
+	if err != nil || !strings.Contains(string(got), "    - appointment: EndUser-appointed\n      role: Vice Chair\n      name: \"Adam A\"\n") {
+		t.Errorf("err = %v, got:\n%s", err, got)
+	}
+	_, err = generate(editLeaders(t, fixtureEdit{"github: zoe, role: chair,", "github: zoe,"}))([]byte(
+		swap(t, swap(t, tocMembersFixture, "      role: Chair\n", ""), "    - name: \"Zoe Z\"\n", "    - role: Chair\n      name: \"Zoe Z\"\n")))
+	wantError(t, err, "cannot remove role")
+
 	// An election: two members start a new term on the same day in a new year.
 	elected := editLeaders(t,
 		fixtureEdit{"start: 2025-03-04, end: 2027-03-04}", "start: 2027-03-04, end: 2029-03-04}"},
@@ -584,7 +595,7 @@ func TestGenerateTOCMembers(t *testing.T) {
 
 	// One later start is a replacement, not an election.
 	replaced := editLeaders(t, fixtureEdit{"start: 2026-09-10", "start: 2027-01-10"})
-	got, err := generate(replaced)([]byte(tocMembersFixture))
+	got, err = generate(replaced)([]byte(tocMembersFixture))
 	if err != nil {
 		t.Fatal(err)
 	}
