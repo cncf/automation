@@ -2,7 +2,7 @@
 
 REPO_ROOT := $(abspath ../..)
 
-CMDs := validator landscape-updater bootstrap
+CMDs := validator landscape-updater bootstrap leadership-generator
 BINS := $(addprefix bin/,$(CMDs))
 
 .PHONY: all build test clean install run help provision $(CMDs)
@@ -16,6 +16,7 @@ build:
 	@go build -o bin/validator ./cmd/validator & \
 	go build -o bin/landscape-updater ./cmd/landscape-updater & \
 	go build -o bin/bootstrap ./cmd/bootstrap & \
+	go build -o bin/leadership-generator ./cmd/leadership-generator & \
 	wait
 	@echo "All binaries built."
 
