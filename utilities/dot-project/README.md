@@ -322,6 +322,45 @@ per-project sub-groups (e.g. `Kubernetes steering` + `Kubernetes maintainers`).
 Pass `-maintainers-csv` to read a local copy instead of fetching it. If no match
 is found, the maintainer roster is left empty with a TODO.
 
+### Leadership Generator
+
+The `leadership-generator` tool updates files that list TOC and TAG leaders from an organization's `committees.yaml` (see [COMMITTEES.md](COMMITTEES.md)). It prints a diff by default and saves only with `-write`.
+
+```bash
+./bin/leadership-generator tags-yaml -committees ./committees.yaml -names ./names.json -file ./tags.yaml
+./bin/leadership-generator owners -committees ./committees.yaml -people-config ./config.yaml \
+  -approvers toc-voters -reviewers toc -file ./OWNERS
+```
+
+| Generator | Updates |
+|-----------|---------|
+| `tags-yaml` | TAG chairs, tech leads and TOC liaisons in `cncf/toc` `tags.yaml` |
+| `toc-readme` | TOC members, alternates and liaisons in `cncf/toc` `README.md` |
+| `toc-emeritus` | Adds former TOC members to `cncf/toc` `EMERITUS.md` |
+| `tag-emeritus` | Adds former TAG leaders to `cncf/toc` `tags/emeritus_leaders.md` |
+| `owners` | Leaders in a Prow `OWNERS` file. `-approvers` and `-reviewers` take `toc-voters`, `toc` (with alternates) or `tag:<committee id>`. CNCF staff, recognized from `-people-config`, are kept |
+| `contribute-page` | Leadership sections of a `cncf/contribute-site` page. `-page` is `toc`, `tags` or the id of a TAG or TCG |
+| `people-config` | Members of the TOC and TAG GitHub teams in `cncf/people` `config.yaml` |
+| `toc-members` | Current election cycle in `cncf/toc-private` `reports/toc-members.yaml` |
+| `liaison-tables` | TAG and TCG rows in the tag-liaison skill reference |
+| `snapshot` | Changes nothing: prints the TOC and TAG part of `committees.yaml` as JSON, to detect changes that matter |
+
+`names.json` supplies what `committees.yaml` deliberately leaves out, and accepts no other fields:
+
+```json
+{"octocat": {"name": "Mona Lisa", "company": "GitHub"}}
+```
+
+- `people-config`, `owners` and `snapshot` publish no names and do not take `-names`.
+- Only leadership entries that differ are rewritten; the rest of the file, including comments, is left as it is.
+- Markdown sections are found by their heading. A missing or restructured section stops the run instead of being guessed at.
+- Emeritus lists are only appended to. To retire a TOC member, move them to the committee's emeritus team; to retire a TAG lead, move them to a team named `emeritus-chairs` or `emeritus-tech-leads` with `emeritus: true`.
+- Whoever is listed in a non-emeritus team is current. An expired term does not remove anyone.
+- When a TAG role is removed because nobody holds it, `people-config` empties its GitHub team. The TOC teams are never emptied: that stops the run.
+- In the liaison tables, a TOC chair or vice-chair role that nobody holds is shown as `vacant`.
+- A company of `Individual` is left blank.
+- An invalid `committees.yaml` or a leader without a name stops the run, and nothing is written.
+
 ### Provisioning
 
 The `provision.sh` script automates the end-to-end process of creating a `.project` repo for a CNCF project: repo creation, bootstrap, push, secrets, and branch protection.

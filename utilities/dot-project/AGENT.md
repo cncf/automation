@@ -38,6 +38,7 @@ utilities/dot-project/
 ├── cmd/
 │   ├── validator/              # Main CLI validator tool
 │   ├── landscape-updater/      # Tool to convert project.yaml to landscape format
+│   ├── leadership-generator/   # Tool to update leadership files from committees.yaml
 │   └── bootstrap/              # Tool to auto-generate project scaffolds from external data
 ├── template/                   # Template files for new .project repositories
 │   ├── project.yaml
@@ -124,7 +125,7 @@ docker build -t dot-project-validator .
 make clean
 ```
 
-Note: The Makefile `build` target builds the `validator`, `landscape-updater`, and `bootstrap` binaries.
+Note: The Makefile `build` target builds the `validator`, `landscape-updater`, `bootstrap`, and `leadership-generator` binaries.
 
 ### Running the Validator
 
