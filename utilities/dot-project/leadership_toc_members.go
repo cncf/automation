@@ -208,6 +208,10 @@ func (e *tocMembersEditor) update(cycle *yaml.Node, key string, want []Committee
 // correct updates the fields an entry has, and adds or removes its role. The
 // other fields are optional in the file and are not added.
 func (e *tocMembersEditor) correct(item *yaml.Node, m CommitteeMember) error {
+	// Fields are edited by line, so sharing one would lose the others.
+	if item.Style&yaml.FlowStyle != 0 {
+		return fmt.Errorf("line %d: expected an entry with one field per line", item.Line)
+	}
 	fields, err := e.fields(m)
 	if err != nil {
 		return err

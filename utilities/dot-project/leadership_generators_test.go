@@ -556,6 +556,10 @@ func TestGenerateTOCMembers(t *testing.T) {
 		swap(t, swap(t, tocMembersFixture, "      role: Chair\n", ""), "    - name: \"Zoe Z\"\n", "    - role: Chair\n      name: \"Zoe Z\"\n")))
 	wantError(t, err, "cannot remove role")
 
+	_, err = generate(editLeaders(t))([]byte(swap(t, tocMembersFixture, "    - name: \"Al T\"\n      github: alt\n      appointment: TOC-appointed\n",
+		"    - {name: Al T, github: alt, appointment: TOC-appointed, role: Chair}\n")))
+	wantError(t, err, "one field per line")
+
 	// An election: two members start a new term on the same day in a new year.
 	elected := editLeaders(t,
 		fixtureEdit{"start: 2025-03-04, end: 2027-03-04}", "start: 2027-03-04, end: 2029-03-04}"},
