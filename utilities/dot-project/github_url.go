@@ -20,7 +20,9 @@ var githubURLRe = regexp.MustCompile(`^https?://github\.com/([^/]+)(?:/([^/]+?))
 func ParseGitHubURL(value string) (org, repo string, err error) {
 	value = strings.TrimRight(value, "/")
 	if m := githubURLRe.FindStringSubmatch(value); m != nil {
-		return m[1], m[2], nil
+		repo = m[2]
+		repo = strings.TrimSuffix(repo, ".git")
+		return m[1], repo, nil
 	}
 	if strings.HasPrefix(value, "http://") || strings.HasPrefix(value, "https://") {
 		return "", "", fmt.Errorf("not a valid GitHub URL (expected https://github.com/<org>[/<repo>]): %s", value)
